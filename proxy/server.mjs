@@ -20,6 +20,7 @@ export const CONFIG = {
   backend: env.GEMINI_BACKEND || "aistudio",           // "aistudio" (API key) or "vertex" (service account, region-pinned)
   apiKey: env.GEMINI_API_KEY || "",
   model: env.GEMINI_MODEL || "gemini-3.8-flash",
+  tier: env.GEMINI_TIER === "paid" ? "paid" : "free",   // free-tier keys: Google may use inputs to improve products -> fictional data only
   vertexProject: env.VERTEX_PROJECT || "",
   vertexRegion: env.VERTEX_REGION || "asia-south1",
   wardCode: env.WARD_CODE || "",
@@ -199,7 +200,7 @@ export function createServer(fetchImpl = fetch, cfg = CONFIG) {
     };
     const route = (req.url || "").split("?")[0];
     if (req.method === "OPTIONS") return send(cors["Access-Control-Allow-Origin"] ? 204 : 403, {});
-    if (req.method === "GET" && route === "/healthz") return send(200, { ok: true, model: cfg.model, backend: cfg.backend });
+    if (req.method === "GET" && route === "/healthz") return send(200, { ok: true, model: cfg.model, backend: cfg.backend, tier: cfg.tier || "free" });
     if (req.method !== "POST") return send(405, { detail: "POST only" });
     if (origin && !cors["Access-Control-Allow-Origin"]) return send(403, { detail: "Origin not allowed" });
     if (!codeOk(req.headers["x-ward-code"], cfg)) return send(401, { detail: "Wrong or missing ward code" });

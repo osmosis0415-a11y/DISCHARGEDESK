@@ -112,6 +112,7 @@ async function capture(id) {
   app.innerHTML = `<h1>Capture</h1>
     <div class="sub">${esc(c.patient.name || "New patient")} · speak in Kannada, Hindi or English. Nothing is filled in that you didn't say.
       ${aiReady() ? "" : `<br><a href="#/ai">AI drafting is off on this phone – set it up</a>, or type below.`}</div>
+    ${aiReady() && aiConfig()?.tier !== "paid" ? `<div class="card demo">Free AI key: Google may read and keep what you send. Use fictional or fully de-identified patients only.</div>` : ""}
     <button class="rec" id="rec">● Hold to dictate history, exam & course</button>
     <label>Transcript (edit or paste)</label><textarea id="tr" placeholder="Speech-to-text appears here. You can also type."></textarea>
     <button class="ghost full" id="structure">Fill empty sections from dictation</button>
@@ -433,7 +434,7 @@ async function aiSettings() {
   $("#aisave").onclick = async () => {
     const url = $("#aiurl").value.trim(), code = $("#aicode").value.trim(), mask = Math.max(0, Math.min(40, Number($("#aimask").value) || 0));
     if (!/^https:\/\//.test(url) || !code) return toast("Enter an https:// address and the ward code");
-    try { const h = await aiHealth(url); saveAiConfig({ url, code, mask }); toast(`Connected · ${h.model}`); location.hash = "#/"; }
+    try { const h = await aiHealth(url); saveAiConfig({ url, code, mask, tier: h.tier || "free" }); toast(`Connected · ${h.model}${h.tier === "paid" ? "" : " · free key: fictional patients only"}`); location.hash = "#/"; }
     catch { toast("Can't reach that server – check the address"); }
   };
   $("#aioff").onclick = () => { saveAiConfig(null); toast("AI drafting off"); location.hash = "#/"; };

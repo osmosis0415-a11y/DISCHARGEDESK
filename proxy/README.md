@@ -36,12 +36,18 @@ Turn on the Vertex AI API in the project. Then give the Cloud Run service accoun
 `--set-env-vars GEMINI_BACKEND=vertex,VERTEX_PROJECT=<project-id>,VERTEX_REGION=asia-south1,GEMINI_MODEL=<a model offered in asia-south1>`
 (leave out the gemini-key secret).
 
+## Free key for testing
+A free AI Studio key works as-is. The server reports `tier: free` unless you set `GEMINI_TIER=paid`, and the app then shows
+"Free AI key: fictional patients only" on the capture screen. Use only made-up or fully de-identified cases until you switch to a paid key
+and the hospital approves.
+
 ## Settings
 | Variable | Default | Meaning |
 |---|---|---|
 | `GEMINI_API_KEY` | – | AI Studio key (not needed for Vertex) |
 | `WARD_CODE` | – | Shared passphrase the app sends in `X-Ward-Code` |
 | `GEMINI_MODEL` | `gemini-3.8-flash` | Model ID |
+| `GEMINI_TIER` | `free` | Set to `paid` only for a billing-enabled key; hides the fictional-data warning |
 | `GEMINI_BACKEND` | `aistudio` | `aistudio` or `vertex` |
 | `ALLOWED_ORIGINS` | `https://osmosis0415-a11y.github.io` | Comma-separated websites allowed to call it |
 | `RATE_PER_MINUTE` | `20` | Per-IP limit |
