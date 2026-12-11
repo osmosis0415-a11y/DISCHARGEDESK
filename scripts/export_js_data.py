@@ -1,7 +1,8 @@
 """Export the Python source-of-truth tables + de-identified fixtures for the in-browser engine.
 
 Run after changing dsa/formulary.py or tests/fixtures: python scripts/export_js_data.py
-Also writes tests/js/expected_flags.json, which tests/js/parity.test.mjs compares the JS engine against.
+Also writes tests/js/expected_flags.json and tests/js/expected_charges.json, which
+tests/js/parity.test.mjs compares the JS engine and charge list against.
 """
 import json
 import os
@@ -9,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsa import formulary  # noqa: E402
+from dsa import charges, formulary  # noqa: E402
 from dsa.engine import audit  # noqa: E402
 from dsa.rules import DEFAULT_RANGES, RULE_CATALOG  # noqa: E402
 from tests.fixtures.cases import ALL  # noqa: E402
@@ -24,6 +25,10 @@ data = {
     "DRUG_LAB": [list(x) for x in formulary.DRUG_LAB],
     "DEFAULT_RANGES": {k: list(v) for k, v in DEFAULT_RANGES.items()},
     "RULE_CATALOG": [list(x) for x in RULE_CATALOG],
+    "CHARGE_MENTIONS": [list(x) for x in charges.MENTIONS],
+    "CHARGE_HISTORY": charges.HISTORY.pattern,
+    "CHARGE_NEGATED": charges.NEGATED.pattern,
+    "DELIVERY_LABEL": charges.DELIVERY_LABEL,
 }
 fixtures = {k: f().model_dump(mode="json") for k, f in ALL.items()}
 with open(os.path.join(root, "pwa/js/data.js"), "w") as fh:
@@ -38,4 +43,6 @@ for k, f in ALL.items():
 os.makedirs(os.path.join(root, "tests/js"), exist_ok=True)
 with open(os.path.join(root, "tests/js/expected_flags.json"), "w") as fh:
     json.dump(expected, fh, indent=1, ensure_ascii=False)
+with open(os.path.join(root, "tests/js/expected_charges.json"), "w") as fh:
+    json.dump({k: charges.charge_list(f()) for k, f in ALL.items()}, fh, indent=1, ensure_ascii=False)
 print("ok", len(fixtures), "fixtures")

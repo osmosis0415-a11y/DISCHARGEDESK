@@ -1,0 +1,515 @@
+{
+ "B": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-10-14 to 2025-10-18",
+   "date": "2025-10-14",
+   "quantity": "4 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "CBC",
+   "detail": "HB, RBC, PCV, PLT, TLC",
+   "date": "2025-06-30",
+   "quantity": "1",
+   "source": "labs[0]",
+   "check": "Dated outside this stay; confirm before billing"
+  },
+  {
+   "category": "Investigation",
+   "item": "RFT",
+   "detail": "UREA, CREAT, NA, K",
+   "date": "2025-06-30",
+   "quantity": "1",
+   "source": "labs[1]",
+   "check": "Dated outside this stay; confirm before billing"
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Olaparib",
+   "detail": "2-0-1",
+   "date": "",
+   "quantity": "",
+   "source": "drug_chart[0]",
+   "check": "Strength not written"
+  }
+ ],
+ "B_CLEAN": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-10-14 to 2025-10-18",
+   "date": "2025-10-14",
+   "quantity": "4 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "CBC",
+   "detail": "HB, PLT, TLC",
+   "date": "2025-10-14",
+   "quantity": "1",
+   "source": "labs[0]",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "RFT",
+   "detail": "UREA, CREAT",
+   "date": "2025-10-14",
+   "quantity": "1",
+   "source": "labs[1]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Olaparib",
+   "detail": "150 mg · 2-0-2 · 2 days",
+   "date": "2025-10-17",
+   "quantity": "8 doses",
+   "source": "drug_chart[0]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "INJ Iron sucrose",
+   "detail": "200 mg · OD · IV · 3 days",
+   "date": "2025-10-14",
+   "quantity": "3 doses",
+   "source": "drug_chart[1]",
+   "check": "Injection / infusion: check administration consumables are billed"
+  }
+ ],
+ "F": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-11-01 to 2025-11-05",
+   "date": "2025-11-01",
+   "quantity": "4 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Procedure",
+   "item": "Emergency LSCS",
+   "detail": "",
+   "date": "2025-11-01",
+   "quantity": "1",
+   "source": "course.procedures[0]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "INJ Cefuroxime",
+   "detail": "1.5 g · BD · IV · 3 days",
+   "date": "",
+   "quantity": "6 doses",
+   "source": "drug_chart[0]",
+   "check": "Injection / infusion: check administration consumables are billed"
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "INJ Methergin",
+   "detail": "0.2 mg · STAT · IM",
+   "date": "",
+   "quantity": "",
+   "source": "drug_chart[1]",
+   "check": "Injection / infusion: check administration consumables are billed"
+  },
+  {
+   "category": "Mentioned in notes",
+   "item": "Anaesthesia",
+   "detail": "Emergency LSCS under spinal anaesthesia",
+   "date": "",
+   "quantity": "",
+   "source": "course.course_in_hospital",
+   "check": "Mentioned in the course; confirm it is on the bill"
+  }
+ ],
+ "A": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-10-23 to 2025-11-06",
+   "date": "2025-10-23",
+   "quantity": "14 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "CBC",
+   "detail": "TLC, PLT, HB",
+   "date": "2025-10-23",
+   "quantity": "1",
+   "source": "labs[0]",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "RFT",
+   "detail": "UREA, CREAT, K, NA",
+   "date": "2025-10-23",
+   "quantity": "1",
+   "source": "labs[1]",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "LFT",
+   "detail": "ALB, TBIL, SGOT, SGPT, ALP",
+   "date": "2025-10-23",
+   "quantity": "1",
+   "source": "labs[2]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Sunitinib",
+   "detail": "25 mg · 1-0-0 · 32 days",
+   "date": "2025-11-06",
+   "quantity": "32 doses",
+   "source": "drug_chart[0]",
+   "check": "Dated outside this stay; confirm before billing"
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Limcee",
+   "detail": "500 mg · 0-1-0 · 2 days",
+   "date": "",
+   "quantity": "2 doses",
+   "source": "drug_chart[1]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB PCM",
+   "detail": "650 mg · SOS · 2 days",
+   "date": "",
+   "quantity": "",
+   "source": "drug_chart[2]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Pan",
+   "detail": "40 mg · OD · 2 days",
+   "date": "",
+   "quantity": "2 doses",
+   "source": "drug_chart[3]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Metformin",
+   "detail": "500 mg · 1-0-0",
+   "date": "",
+   "quantity": "",
+   "source": "drug_chart[4]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Atenolol",
+   "detail": "1.2 g · 1-0-0",
+   "date": "",
+   "quantity": "",
+   "source": "drug_chart[5]",
+   "check": ""
+  },
+  {
+   "category": "Mentioned in notes",
+   "item": "Chemotherapy",
+   "detail": "Patient with recurrent gastrointestinal stromal tumour came for 1st cycle of targeted chemotherapy Tab Sunitinib",
+   "date": "",
+   "quantity": "",
+   "source": "course.course_in_hospital",
+   "check": "Mentioned in the course; confirm it is on the bill"
+  }
+ ],
+ "CLEAN": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-10-23 to 2025-11-06",
+   "date": "2025-10-23",
+   "quantity": "14 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "CBC",
+   "detail": "TLC, PLT, HB",
+   "date": "2025-10-23",
+   "quantity": "1",
+   "source": "labs[0]",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "RFT",
+   "detail": "UREA, CREAT, K, NA",
+   "date": "2025-10-23",
+   "quantity": "1",
+   "source": "labs[1]",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "LFT",
+   "detail": "ALB, TBIL, SGOT, SGPT, ALP",
+   "date": "2025-10-23",
+   "quantity": "1",
+   "source": "labs[2]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Limcee",
+   "detail": "500 mg · 0-1-0 · 2 days",
+   "date": "",
+   "quantity": "2 doses",
+   "source": "drug_chart[0]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB PCM",
+   "detail": "650 mg · SOS · 2 days",
+   "date": "",
+   "quantity": "",
+   "source": "drug_chart[1]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Pan",
+   "detail": "40 mg · OD · 2 days",
+   "date": "",
+   "quantity": "2 doses",
+   "source": "drug_chart[2]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Atenolol",
+   "detail": "25 mg · 1-0-0",
+   "date": "",
+   "quantity": "",
+   "source": "drug_chart[3]",
+   "check": ""
+  }
+ ],
+ "C": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-09-01 to 2025-09-04",
+   "date": "2025-09-01",
+   "quantity": "3 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Mentioned in notes",
+   "item": "ICU care",
+   "detail": "Patient deteriorated and was shifted to MICU, intubated, expired despite resuscitation",
+   "date": "",
+   "quantity": "",
+   "source": "course.course_in_hospital",
+   "check": "Mentioned in the course; confirm it is on the bill"
+  },
+  {
+   "category": "Mentioned in notes",
+   "item": "Ventilation / intubation",
+   "detail": "Patient deteriorated and was shifted to MICU, intubated, expired despite resuscitation",
+   "date": "",
+   "quantity": "",
+   "source": "course.course_in_hospital",
+   "check": "Mentioned in the course; confirm it is on the bill"
+  }
+ ],
+ "D": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-08-10 to 2025-08-14",
+   "date": "2025-08-10",
+   "quantity": "4 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "CBC",
+   "detail": "HB, TLC",
+   "date": "2025-08-10",
+   "quantity": "1",
+   "source": "labs[0]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "INJ Pan",
+   "detail": "40 mg · OD · IV",
+   "date": "",
+   "quantity": "",
+   "source": "drug_chart[0]",
+   "check": "Injection / infusion: check administration consumables are billed"
+  }
+ ],
+ "E": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-07-01 to 2025-07-04",
+   "date": "2025-07-01",
+   "quantity": "3 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Procedure",
+   "item": "Incision and drainage",
+   "detail": "",
+   "date": "",
+   "quantity": "1",
+   "source": "course.procedures[0]",
+   "check": ""
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "INJ Augmentin",
+   "detail": "1.2 g · BD · IV · 6 days",
+   "date": "",
+   "quantity": "12 doses",
+   "source": "drug_chart[0]",
+   "check": "Injection / infusion: check administration consumables are billed"
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Atenolol",
+   "detail": "1.2 g · 1-0-0 · 3 days",
+   "date": "",
+   "quantity": "3 doses",
+   "source": "drug_chart[1]",
+   "check": ""
+  }
+ ],
+ "G": [
+  {
+   "category": "Bed days",
+   "item": "Ward stay",
+   "detail": "2025-09-10 to 2025-09-16",
+   "date": "2025-09-10",
+   "quantity": "6 days",
+   "source": "admission.date_of_admission",
+   "check": ""
+  },
+  {
+   "category": "Bed days",
+   "item": "ICU stay",
+   "detail": "Hypotension",
+   "date": "2025-09-11",
+   "quantity": "",
+   "source": "course.icu_transfers[0]",
+   "check": "Transfer or step-down time missing; ICU days can't be counted"
+  },
+  {
+   "category": "Procedure",
+   "item": "Foley catheterisation 11/09/2025",
+   "detail": "",
+   "date": "",
+   "quantity": "1",
+   "source": "course.procedures[0]",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "CBC",
+   "detail": "HB, PLT, TLC",
+   "date": "2025-09-10",
+   "quantity": "1",
+   "source": "labs[0]",
+   "check": ""
+  },
+  {
+   "category": "Investigation",
+   "item": "CBC",
+   "detail": "PLT",
+   "date": "2025-09-12",
+   "quantity": "1",
+   "source": "labs[1]",
+   "check": ""
+  },
+  {
+   "category": "Imaging",
+   "item": "USG Abdomen",
+   "detail": "",
+   "date": "2025-09-10",
+   "quantity": "1",
+   "source": "imaging[0]",
+   "check": ""
+  },
+  {
+   "category": "Imaging",
+   "item": "XRAY Chest",
+   "detail": "",
+   "date": "2025-09-11",
+   "quantity": "1",
+   "source": "imaging[1]",
+   "check": "No report recorded"
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "INJ Ceftriaxone",
+   "detail": "1 g · BD · IV · 5 days",
+   "date": "2025-09-10",
+   "quantity": "10 doses",
+   "source": "drug_chart[0]",
+   "check": "Injection / infusion: check administration consumables are billed"
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "IVF Normal saline",
+   "detail": "500 ml · TDS · IV · 3 days",
+   "date": "2025-09-11",
+   "quantity": "9 doses",
+   "source": "drug_chart[1]",
+   "check": "Injection / infusion: check administration consumables are billed"
+  },
+  {
+   "category": "Drug / consumable",
+   "item": "TAB Pan",
+   "detail": "40 mg · OD · 6 days",
+   "date": "",
+   "quantity": "6 doses",
+   "source": "drug_chart[2]",
+   "check": ""
+  },
+  {
+   "category": "Mentioned in notes",
+   "item": "Blood transfusion",
+   "detail": "Transfused 2 units SDP on 10/09",
+   "date": "",
+   "quantity": "",
+   "source": "course.course_in_hospital",
+   "check": "Mentioned in the course; confirm it is on the bill"
+  },
+  {
+   "category": "Mentioned in notes",
+   "item": "Oxygen therapy",
+   "detail": "Shifted to MICU on 11/09 for hypotension, managed with IV fluids and oxygen by mask",
+   "date": "",
+   "quantity": "",
+   "source": "course.course_in_hospital",
+   "check": "Mentioned in the course; confirm it is on the bill"
+  }
+ ]
+}

@@ -29,6 +29,7 @@ The app detects which mode it's in automatically. Served by `uvicorn dsa.api:app
 | 3 | SR | Phone · **SR flags** | Red-flag cards are at the top. The SR resolves each one with a typed note: Corrected, Rationale documented, or Override (SR only). The SR is the **last digital reviewer**. |
 | 4 | Consultant | **Paper** | The consultant gets a printed copy of the summary plus a **Review & sign-off sheet** listing every flag and how it was resolved, and signs on paper. The JR or SR records the signature in the app. Mobile approval is optional. |
 | 5 | JR | Phone · **Sign-off** | The JR downloads the clean .docx for BackBone upload and taps "patient has left" to mark the bed free. |
+| 6 | Billing | Phone or desk · **Billing** | Billing sees any open claim gaps and the charge list (CSV or print), and matches it against the final bill. |
 
 **Screen design (built for night shifts):** night colours by default (slate, teal), with a Day colours switch for bright wards. Lab values, doses, timers and bed numbers are in a monospace font so digits line up. On a desktop or tablet (1100 px and wider) the capture screen has three panes: the patient queue, the summary editor, and the case's labs and medicines with buttons that insert abnormal labs into the course or discharge medicines into the advice. Only values someone has checked are inserted. Drafts save on their own. Type `/` in any summary box for a template (`/lscs`, `/nvd`, `/vitals`, `/redflags`…, in `pwa/js/macros.js`). `Tab` jumps to the next `[blank]`, and a case can't go to checks while any blank is left. That way a template never puts in findings nobody observed.
 
@@ -56,9 +57,19 @@ The app detects which mode it's in automatically. Served by `uvicorn dsa.api:app
 | OB2 | Obstetric score (G/P/L/A) consistent | |
 | OB3 | Delivery record: time, GA, baby sex, weight, APGAR, LSCS indication, third stage | |
 | OB4 | OBG sections present: menstrual history, obstetric history, PS/PV, blood group | |
+| C01 | PM-JAY/TPA/CGHS claim query gaps (WARN): final diagnosis unconfirmed ("?", "r/o", "under evaluation"), procedure without a date, no investigations at all, ICU stay with no step-down time, imaging with no report | E: undated I&D, no work-up. G: "? dengue shock syndrome", ICU with no return time, chest X-ray with no report |
 | R15 | Claude cross-check (optional). Its evidence must point to real values in the record, it can only warn, and identifiers are removed before sending | |
 
 BLOCK flags stop the SR from completing review. WARN flags must be acknowledged. A flag's resolution is kept when the audit re-runs on unchanged data.
+
+## Claim & billing (`dsa/charges.py`)
+
+The **Billing** screen shows two things before the claim goes in:
+
+- **Claim gaps:** every open CLAIM-category flag (R03 payer fields, R04 old labs, R05 treatment days, R11 inpatient necessity, OB3 delivery record, C01 query gaps). These are what an insurer's auditor would query, so fixing them before submission means fewer queries and cuts.
+- **Charge list:** what the record shows was done, for billing to match against the final bill: ward and ICU days, procedures (the delivery record adds the date, or adds a missed LSCS), investigations by panel and date, imaging, inpatient drugs and infusions with doses charted, and billable items the course text mentions but no section lists (transfusion, oxygen, anaesthesia, catheter, ICU care, imaging...). Mentions quote the sentence they came from and skip negated ("no intubation") and past-history ("h/o", "s/p", "years back") sentences. It never invents an item, a quantity or a price.
+
+Download it as CSV (opens in Excel) or print it from the phone. The server also serves it at `GET /api/cases/{id}/charges` (JSON with the claim gaps, or `?format=csv`) for an HMS or billing import. `pwa/js/charges.js` is an exact port, checked by the parity test.
 
 ## Anti-fabrication guardrails
 
@@ -82,7 +93,7 @@ The final copy is refused until SR review is complete. Drafts carry a red "DRAFT
 
 ```bash
 pip install -r requirements.txt          # plus LibreOffice for the blank-page test
-python -m pytest -q                      # 45 Python tests
+python -m pytest -q                      # 59 Python tests
 python scripts/export_js_data.py         # after changing formulary/fixtures: regenerate pwa/js/data.js
 npm install && npm test                  # JS engine parity + lab PDF + Word/no-blank-page tests
 DSA_DEMO=1 uvicorn dsa.api:app --port 8000   # open http://localhost:8000 on a phone/browser
@@ -121,15 +132,16 @@ The AI writes drafts only. It never signs, submits or clears a flag. The browser
 
 ```
 dsa/schema.py      strict Pydantic schema (case.schema.json is the exported JSON Schema)
-dsa/rules.py       R01–R14 + OB1–OB4
+dsa/rules.py       R01–R14 + OB1–OB4 + C01
 dsa/llm_check.py   R15 Claude cross-check (claude-opus-5-5, structured output, evidence-validated)
 dsa/extract.py     photo → labs / drug chart, transcript → sections (Claude), with grounding checks
 dsa/labpdf.py      exact parser for the central lab's PDF text layer
 dsa/engine.py      audit run, flag resolution, workflow gates, turnaround
+dsa/charges.py     charge-capture list for billing (+ CSV)
 dsa/docx_gen.py    summary / death summary / print pack, blank-page verifier
 dsa/api.py         FastAPI backend
 pwa/               phone app (no build step); pwa/js/ai.js = Gemini drafting client + grounding checks
 proxy/             Gemini key-holding proxy for Cloud Run (zero dependencies)
-tests/             45 tests; fixtures are de-identified copies of the shared samples
+tests/             59 tests; fixtures are de-identified copies of the shared samples (G is made up)
 ```
 Real patient files are **not** included. The fixtures replace names, IDs, phone numbers, doctors and dates, and keep the clinical errors.

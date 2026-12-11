@@ -256,3 +256,18 @@ tr.missing td { background: var(--block-soft); }
   h1 { font-size: 30px; }
   main { padding: 24px 20px; }
 }
+
+/* ---------- claim & billing: the charge list prints on its own, without the app chrome ---------- */
+.print-only { display: none; }
+.card.charges h3 { margin: 0 0 6px; font-size: 16px; }
+@media print {
+  /* paper is white whatever theme is on screen */
+  :root, html[data-theme] { color-scheme: light; --bg: #fff; --surface: #fff; --raise: #fff; --text: #000; --muted: #444; --line: #999;
+    --accent: #000; --hl: transparent; --block-soft: transparent; --warn-soft: transparent; }
+  .top, .tabs, .toast, .noprint, button { display: none !important; }
+  .print-only { display: block; margin-bottom: 10px; }
+  body { background: #fff; color: #000; padding: 0; }
+  main, main.wide, main.mid { max-width: none; padding: 0; }
+  .card { border: none; padding: 0; margin-bottom: 8px; break-inside: avoid; background: #fff; }
+  th, td { font-size: 11px; padding: 4px; }
+}

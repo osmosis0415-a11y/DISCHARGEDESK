@@ -65,3 +65,17 @@ def test_llm_endpoints_degrade_without_key():
 def test_pwa_served():
     assert "Discharge Desk" in cl.get("/").text
     assert cl.get("/app.js").status_code == 200
+
+
+def test_charges_endpoint_json_and_csv():
+    body = ALL["G"]().model_dump(mode="json")
+    body["case_id"] = "api-charges"
+    cl.post("/api/cases", json=body, headers=JR)
+    cl.post("/api/cases/api-charges/submit", headers=JR)
+    r = cl.get("/api/cases/api-charges/charges").json()
+    assert r["payer"] == "TPA" and r["rows"][0]["item"] == "Ward stay"
+    assert {f["rule_id"] for f in r["claim_gaps"]} == {"C01"}
+    csv = cl.get("/api/cases/api-charges/charges?format=csv")
+    assert csv.headers["content-type"].startswith("text/csv")
+    assert "api-charges-charges.csv" in csv.headers["content-disposition"]
+    assert "Blood transfusion" in csv.text

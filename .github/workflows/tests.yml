@@ -15,6 +15,6 @@ jobs:
       - name: JS engine matches Python
         run: |
           python scripts/export_js_data.py
-          git diff --exit-code pwa/js/data.js tests/js/expected_flags.json
+          git diff --exit-code pwa/js/data.js tests/js/expected_flags.json tests/js/expected_charges.json
           npm install --no-audit --no-fund
           npm test

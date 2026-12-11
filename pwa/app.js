@@ -1,6 +1,7 @@
 // Discharge Desk – pilot PWA. Vanilla JS, no build step.
-// Screens: Board (pending discharges) → 1 Capture → 2 Review tables → 3 SR red flags → 4 Sign-off.
+// Screens: Board (pending discharges) → 1 Capture → 2 Review tables → 3 SR red flags → 4 Sign-off → 5 Claim & billing.
 import { localApi, localDocx, seedDemo } from "./js/local.js";
+import { rowsToCsv } from "./js/charges.js";
 import { aiConfig, saveAiConfig, aiReady, aiHealth } from "./js/ai.js";
 import { attachMacros, placeholdersLeft } from "./js/macros.js";
 import { isAbnormal } from "./js/engine.js";
@@ -81,7 +82,7 @@ function tabs(id) {
   const t = $("#tabs");
   if (!id) { t.innerHTML = `<a href="#/" class="home on">Pending discharges</a>`; return; }
   const cur = location.hash.split("/")[1];
-  t.innerHTML = [["capture", "Capture"], ["review", "Check"], ["sr", "SR review"], ["signoff", "Sign-off"]]
+  t.innerHTML = [["capture", "Capture"], ["review", "Check"], ["sr", "SR review"], ["signoff", "Sign-off"], ["billing", "Billing"]]
     .map(([k, l], i) => `<a href="#/${k}/${id}" class="${cur === k ? "on" : ""}" ${cur === k ? 'aria-current="step"' : ""}><span class="n">${i + 1}</span>${l}</a>`).join("");
 }
 
@@ -450,7 +451,8 @@ async function sr(id) {
     <button class="full" id="done" ${open.length || me.role === "JR" ? "disabled" : ""}>
       ${me.role === "JR" ? "Waiting for the SR to review" : open.length ? `Resolve ${open.length} more to finish` : "Finish SR review, ready to print"}</button>
     <button class="ghost full" data-dl="draft">Preview draft (Word)</button>
-    <a class="btn ghost full" href="#/capture/${esc(id)}">Edit the draft</a></div>`;
+    <a class="btn ghost full" href="#/capture/${esc(id)}">Edit the draft</a>
+    <a class="btn ghost full" href="#/billing/${esc(id)}">Claim gaps and charge list</a></div>`;
   document.querySelectorAll("[data-resolve]").forEach(form => form.onsubmit = async e => {
     e.preventDefault();
     const fid = form.dataset.resolve, action = form.querySelector(".sel")?.dataset.a, note = form.querySelector("textarea").value.trim();
@@ -512,7 +514,8 @@ async function signoff(id) {
       </div>` : ""}
     ${signed ? `<div class="card"><span class="chip ok">Signed</span> ${esc(s.consultant_name)}, ${esc(s.method === "PAPER_SIGNATURE" ? "on paper, recorded by " + s.recorded_by : "on phone")}</div>
       <button class="full" data-dl="upload" style="margin-top:8px">Download summary for BackBone upload</button>` : ""}
-    ${signed && !t.patient_left_at ? `<button class="ghost full" style="margin-top:8px" id="left">Patient has left, bed is free</button>` : ""}`;
+    ${signed && !t.patient_left_at ? `<button class="ghost full" style="margin-top:8px" id="left">Patient has left, bed is free</button>` : ""}
+    <a class="btn ghost full" style="margin-top:8px" href="#/billing/${esc(id)}">Charge list for billing</a>`;
   const sign = method => async () => {
     try {
       await api(`/cases/${id}/signoff`, { method: "POST", body: { method, consultant_name: $("#cname").value.trim(),
@@ -527,7 +530,46 @@ async function signoff(id) {
   if ($("#left")) $("#left").onclick = async () => { await api(`/cases/${id}/left`, { method: "POST" }); toast("Bed marked free"); location.hash = "#/"; };
 }
 
-// ======================================================= router
+// ======================================================= 5 CLAIM & BILLING
+const INSURED = ["PMJAY", "TPA", "CGHS_ECHS"];
+async function billing(id) {
+  tabs(id);
+  const c = await api(`/cases/${id}`);
+  const r = await api(`/cases/${id}/charges`);
+  const open = r.claim_gaps.filter(f => !f.resolution), done = r.claim_gaps.length - open.length;
+  const audited = c.flags.length > 0;
+  const insured = INSURED.includes(c.admission.payer);
+  const cats = [...new Set(r.rows.map(x => x.category))];
+  const span = [c.admission.date_of_admission, c.admission.date_of_discharge].map(d => (d || "").slice(0, 10)).filter(Boolean).join(" to ");
+  app.innerHTML = `<div class="print-only print-head"><b>Charge capture list</b> · ${esc(c.patient.name || "")} · UHID ${esc(c.patient.uhid || c.patient.ip_number || "–")}
+      · ${esc(c.admission.payer || "Payer not set")} · ${esc(span)}<br><span class="sub">From the discharge summary record. Match each line against the final bill.</span></div>
+    <div class="noprint"><h1>Claim and billing</h1>
+    <div class="sub">${esc(c.patient.name || "")} · ${esc(c.admission.payer || "Payer not set")}${span ? " · " + esc(span) : ""}</div>
+    <h2>Claim gaps</h2>
+    ${!audited ? `<div class="card">The safety and claim check hasn't run on this draft yet. <button class="ghost full" id="runaudit" style="margin-top:8px">Run the check now</button></div>`
+      : open.length ? `<div class="sub"><span class="chip ${open.some(f => f.severity === "BLOCK") ? "block" : "warn"}">${open.length} open</span>${done ? ` <span class="chip ok">${done} resolved</span>` : ""}
+          ${insured ? "These are what a claim auditor would query." : "Payer isn't PM-JAY, TPA or CGHS, so payer-specific checks are off."} Resolve them on the SR flags screen.</div>
+          ${open.map(f => `<div class="card flag ${f.severity}"><div class="row"><h3>${esc(f.title)}</h3><span class="chip ${f.severity === "BLOCK" ? "block" : "warn"}">${esc(f.rule_id)}</span></div>
+            <div class="msg">${esc(f.message)}</div>${f.suggested_action ? `<div class="act">→ ${esc(f.suggested_action)}</div>` : ""}</div>`).join("")}
+          <a class="btn ghost full" href="#/sr/${esc(id)}">Open SR flags</a>`
+      : `<div class="card"><span class="chip ok">No open claim gaps</span>${done ? ` ${done} resolved with a note.` : ""}${insured ? "" : " Payer-specific checks are off for this payer."}</div>`}
+    <h2>Charge list</h2>
+    <div class="sub">Everything the record shows was done during the stay. Billing matches it against the final bill so nothing is left off. Lines from the course text quote the sentence they came from.</div></div>
+    ${cats.map(cat => `<div class="card charges"><h3>${esc(cat)}</h3><table><tr><th>Item</th><th>Date</th><th>Qty</th><th>Check</th></tr>
+      ${r.rows.filter(x => x.category === cat).map(x => `<tr class="${x.check ? "pending" : ""}"><td><b>${esc(x.item)}</b>${x.detail ? `<div class="raw">${esc(x.detail)}</div>` : ""}</td>
+        <td>${esc(x.date)}</td><td>${esc(x.quantity)}</td><td>${esc(x.check)}</td></tr>`).join("")}</table></div>`).join("")}
+    <div class="noprint actions"><button class="full" id="csv">Download charge list (CSV for Excel)</button>
+    <button class="ghost full" id="printlist">Print charge list</button></div>`;
+  if ($("#runaudit")) $("#runaudit").onclick = async () => { await api(`/cases/${id}/audit`, { method: "POST" }); billing(id); };
+  $("#csv").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([rowsToCsv(r.rows)], { type: "text/csv;charset=utf-8" }));
+    a.download = `${id}-charges.csv`; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  };
+  $("#printlist").onclick = () => window.print();
+}
+
 // ======================================================= AI SETTINGS
 async function aiSettings() {
   tabs(null);
@@ -553,12 +595,13 @@ async function aiSettings() {
   $("#aioff").onclick = () => { saveAiConfig(null); toast("AI drafting off"); location.hash = "#/"; };
 }
 
+// ======================================================= router
 async function route() {
   const [, screen, id] = (location.hash || "#/").split("/");
   app.classList.remove("wide", "mid"); document.querySelectorAll(".slash").forEach(m => m.remove());
   try {
     if (!screen) return await board();
-    await ({ capture, review, sr, signoff, ai: aiSettings }[screen] || board)(id);
+    await ({ capture, review, sr, signoff, billing, ai: aiSettings }[screen] || board)(id);
     window.scrollTo(0, 0);
   } catch (e) { app.innerHTML = `<div class="card">${esc(e.message)}</div>`; }
 }

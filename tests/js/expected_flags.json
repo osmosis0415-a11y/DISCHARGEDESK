@@ -89,6 +89,12 @@
    "message": "Lscs: missing third_stage_note, apgar_1_5, gestational_age_weeks, indication. PM-JAY obstetric packages are audited on these."
   },
   {
+   "rule_id": "C01",
+   "severity": "WARN",
+   "title": "No investigations recorded",
+   "message": "No lab or imaging results are recorded for this PMJAY stay. Insurers query a claim with no work-up attached."
+  },
+  {
    "rule_id": "OB2",
    "severity": "WARN",
    "title": "Obstetric score inconsistent",
@@ -221,6 +227,12 @@
    "message": "Empty: course.condition_at_discharge, course.advice_on_discharge, course.follow_up"
   },
   {
+   "rule_id": "C01",
+   "severity": "WARN",
+   "title": "No investigations recorded",
+   "message": "No lab or imaging results are recorded for this PMJAY stay. Insurers query a claim with no work-up attached."
+  },
+  {
    "rule_id": "R15",
    "severity": "INFO",
    "title": "AI cross-check not run",
@@ -259,6 +271,44 @@
    "severity": "BLOCK",
    "title": "Dose above ceiling",
    "message": "TAB Atenolol: single dose 1200 mg > max 100 mg (12x); daily 1200 mg > max 200 mg. Same strength as INJ Augmentin 1.2 g (row 1): likely copy-paste."
+  },
+  {
+   "rule_id": "C01",
+   "severity": "WARN",
+   "title": "Procedure without a date",
+   "message": "No date on: 'Incision and drainage'. Package claims are checked against the procedure date and the OT / procedure note."
+  },
+  {
+   "rule_id": "C01",
+   "severity": "WARN",
+   "title": "No investigations recorded",
+   "message": "No lab or imaging results are recorded for this TPA stay. Insurers query a claim with no work-up attached."
+  },
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ],
+ "G": [
+  {
+   "rule_id": "C01",
+   "severity": "WARN",
+   "title": "Final diagnosis reads as unconfirmed",
+   "message": "Final diagnosis contains '?'. TPA auditors query or cut claims where the final diagnosis is not confirmed."
+  },
+  {
+   "rule_id": "C01",
+   "severity": "WARN",
+   "title": "ICU stay without step-down time",
+   "message": "ICU transfer on 2025-09-11 has no return time, so ICU days can't be counted or defended."
+  },
+  {
+   "rule_id": "C01",
+   "severity": "WARN",
+   "title": "Imaging without a report",
+   "message": "No impression recorded for: XRAY Chest. Insurers ask for the report of every billed study."
   },
   {
    "rule_id": "R15",
