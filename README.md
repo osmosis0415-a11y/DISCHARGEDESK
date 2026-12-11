@@ -14,7 +14,7 @@ The demo runs entirely in the browser with made-up (de-identified) patients. Don
 | Audit rules | `pwa/js/engine.js`, an exact port that CI checks against the Python flags | `dsa/rules.py` (reference) |
 | Lab PDF | Read in the browser with pdf.js, exact values | `pdftotext`, exact values |
 | Word output | Generated in the browser (`docx` library) | python-docx |
-| Photo / voice AI | Off (needs a server-side key) | Claude, with grounding checks |
+| Photo / voice AI | Gemini through the ward's own proxy (`proxy/`), off until set up under ⚙ AI drafting | Claude, with grounding checks |
 | Shared between JR and SR phones | No: each phone has its own copy | Yes |
 
 The app detects which mode it's in automatically. Served by `uvicorn dsa.api:app` it uses the server. On github.io it runs locally.
@@ -85,12 +85,29 @@ npm install && npm test                  # JS engine parity + lab PDF + Word/no-
 DSA_DEMO=1 uvicorn dsa.api:app --port 8000   # open http://localhost:8000 on a phone/browser
 ant auth login   # or set ANTHROPIC_API_KEY – only needed for photo extraction, transcript structuring and R15
 ```
-Without a key, everything deterministic works. Photo and voice endpoints return a clear "type it manually" message.
+Without AI set up, everything deterministic still works. Photo and voice endpoints return a clear "type it manually" message.
+
+## AI drafting (Gemini)
+
+The AI writes drafts only. It never signs, submits or clears a flag. The browser checks what comes back before it touches the case:
+
+- **Dictation → transcript** (Kannada, Hindi, English or mixed). The text stays in an editable box for the JR to correct.
+- **Transcript or rough notes → sections.** A section is kept only if:
+  - its supporting quote is really in the input, and
+  - it adds no number that isn't in the input.
+
+  Sections the JR has already typed are never overwritten.
+- **Lab or drug-chart photo → rows.** A number is kept only if it literally appears in the characters the AI read. Anything else is left blank for the JR to type.
+- Every AI value is marked "needs confirmation", so R14 blocks until a person checks it. Every AI step is written to the audit trail.
+- Before anything is sent:
+  - the name, UHID, IP number and phone numbers are removed in the browser (and again on the server)
+  - the top strip of photos, where the patient name usually is, is blacked out
+- The Gemini key lives only on the proxy server (Cloud Run, Mumbai). See [`proxy/README.md`](proxy/README.md) for deployment, the paid-tier and data-residency notes, and Vertex AI.
 
 ## Assumptions to confirm before the shadow pilot
 
 1. **Dose ceilings and drug–lab thresholds** (`dsa/formulary.py`) are from standard adult references. The pharmacology or OBG HOD should sign them off.
-2. **Speech-to-text** for Kannada/Hindi/English dictation isn't chosen yet. Claude doesn't take audio. Candidates are AI4Bharat IndicConformer (self-hosted), Sarvam, and Google Chirp in Mumbai.
+2. **Speech-to-text and AI drafting** use Gemini through `proxy/`. Real patient data needs a paid Gemini project and hospital (DPDP/ethics) approval. Data residency in India needs the Vertex AI option. Kannada accuracy must be checked against the JR's own corrections during the shadow pilot.
 3. **Login** is a pilot stub (X-User/X-Role headers). Live use needs phone OTP and roles.
 4. **Storage** is JSON files. Live use needs encrypted Postgres and object storage in Mumbai, with audio and photos auto-purged after 30 days.
 5. The **120-minute** decision-to-summary-ready target.
@@ -108,7 +125,8 @@ dsa/labpdf.py      exact parser for the central lab's PDF text layer
 dsa/engine.py      audit run, flag resolution, workflow gates, turnaround
 dsa/docx_gen.py    summary / death summary / print pack, blank-page verifier
 dsa/api.py         FastAPI backend
-pwa/               phone app (no build step)
+pwa/               phone app (no build step); pwa/js/ai.js = Gemini drafting client + grounding checks
+proxy/             Gemini key-holding proxy for Cloud Run (zero dependencies)
 tests/             45 tests; fixtures are de-identified copies of the shared samples
 ```
 Real patient files are **not** included. The fixtures replace names, IDs, phone numbers, doctors and dates, and keep the clinical errors.

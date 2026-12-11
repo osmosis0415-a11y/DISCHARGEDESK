@@ -1,6 +1,7 @@
 // Discharge Desk – pilot PWA. Vanilla JS, no build step.
 // Screens: Board (pending discharges) → 1 Capture → 2 Review tables → 3 SR red flags → 4 Sign-off.
 import { localApi, localDocx, seedDemo } from "./js/local.js";
+import { aiConfig, saveAiConfig, aiReady, aiHealth } from "./js/ai.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -92,7 +93,8 @@ async function board() {
         ${r.open_warns ? `<span class="chip warn">${r.open_warns} to acknowledge</span>` : ""}
       </a>`;
     }).join("")}
-    <button class="ghost full" id="new">+ New discharge</button>`;
+    <button class="ghost full" id="new">+ New discharge</button>
+    <a class="ghost full btnlink" href="#/ai">⚙ AI drafting: ${aiReady() ? "on" : "off"}</a>`;
   if ($("#reset")) $("#reset").onclick = () => { seedDemo(true); board(); toast("Demo reset"); };
   $("#new").onclick = async () => {
     const c = await api("/cases", { method: "POST", body: {} });
@@ -108,10 +110,13 @@ async function capture(id) {
   const c = await api(`/cases/${id}`);
   const co = c.course;
   app.innerHTML = `<h1>Capture</h1>
-    <div class="sub">${esc(c.patient.name || "New patient")} · speak in Hindi, Hinglish, Kannada-English or English. Nothing is filled in that you didn't say.</div>
+    <div class="sub">${esc(c.patient.name || "New patient")} · speak in Kannada, Hindi or English. Nothing is filled in that you didn't say.
+      ${aiReady() ? "" : `<br><a href="#/ai">AI drafting is off on this phone – set it up</a>, or type below.`}</div>
     <button class="rec" id="rec">● Hold to dictate history, exam & course</button>
     <label>Transcript (edit or paste)</label><textarea id="tr" placeholder="Speech-to-text appears here. You can also type."></textarea>
-    <button class="ghost full" id="structure">Fill sections from transcript</button>
+    <button class="ghost full" id="structure">Fill empty sections from dictation</button>
+    <button class="ghost full" style="margin-top:8px" id="tidy">Tidy rough notes into sections</button>
+    <div class="sub" style="margin-top:6px">AI only drafts. Sections you already typed are never overwritten; anything it can't back up with your own words is left out. You confirm every section before SR review.</div>
     <h2>Photos & reports</h2>
     <div class="capture">
       <label class="tile">📷 Lab screen / printout<input type="file" accept="image/*" capture="environment" id="labimg"></label>
@@ -161,13 +166,24 @@ async function capture(id) {
     <button class="ghost full" style="margin-top:8px" id="next">Next: check tables →</button>`;
 
   $("#rec").onclick = toggleRec(id);
-  $("#structure").onclick = async () => {
-    const text = $("#tr").value.trim(); if (!text) return toast("Transcript is empty");
-    try { await api(`/cases/${id}/voice/transcript`, { method: "POST", body: { text } }); toast("Sections filled from what you said"); capture(id); }
-    catch (e) { toast(e.message); }
+  const fill = mode => async () => {
+    const text = $("#tr").value.trim(); if (!text) return toast("Transcript / notes box is empty");
+    await saveForm(id);
+    toast("Drafting…");
+    try {
+      const r = await api(`/cases/${id}/voice/transcript`, { method: "POST", body: { text, mode } });
+      const parts = [];
+      if (r.filled) parts.push(`${r.filled.length} section(s) drafted – read and correct them`);
+      if (r.skipped?.length) parts.push(`${r.skipped.length} kept as you typed`);
+      if (r.dropped?.length) parts.push(`${r.dropped.length} left out (not backed by your words)`);
+      toast(parts.join(" · ") || "Sections filled from what you said");
+      capture(id);
+    } catch (e) { toast(e.message); }
   };
+  $("#structure").onclick = fill("dictation");
+  $("#tidy").onclick = fill("notes");
   upload("#labimg", `/cases/${id}/labs/photo`, "Lab values read – confirm them on the next screen");
-  upload("#drugimg", `/cases/${id}/drugs/photo`, "Drug chart read – confirm rows on the next screen");
+  upload("#drugimg", `/cases/${id}/drugs/photo`, "Drug chart read – confirm rows on the next screen", () => $("#phase").value);
   upload("#labpdf", `/cases/${id}/labs/pdf`, "Lab PDF imported exactly");
   $("#drugtype").onclick = () => { $("#drugbox").hidden = !$("#drugbox").hidden; };
   $("#drugsave").onclick = async () => {
@@ -196,13 +212,18 @@ async function saveForm(id) {
   return api(`/cases/${id}`, { method: "PUT", body: c });
 }
 
-function upload(sel, path, ok) {
+function upload(sel, path, ok, phase) {
   $(sel).onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
-    const fd = new FormData(); fd.append("file", f);
+    const fd = new FormData(); fd.append("file", f); if (phase) fd.append("phase", phase());
     toast("Reading…");
-    try { const r = await api(path, { method: "POST", body: fd }); toast(r.unparsed_lines?.length ? `${ok}. ${r.unparsed_lines.length} line(s) need typing.` : ok); }
+    try {
+      const r = await api(path, { method: "POST", body: fd });
+      const blanks = r.unparsed_lines?.length || r.blank || 0;
+      toast(blanks ? `${ok}. ${blanks} unclear – type ${blanks === 1 ? "it" : "them"} from the source.` : ok);
+    }
     catch (err) { toast(err.message); }
+    e.target.value = "";
   };
 }
 
@@ -218,8 +239,12 @@ function toggleRec(id) {
         stream.getTracks().forEach(t => t.stop()); recorder = null;
         btn.classList.remove("on"); btn.textContent = "● Dictate again";
         const fd = new FormData(); fd.append("file", new Blob(chunks, { type: "audio/webm" }), "note.webm");
-        const r = await api(`/cases/${id}/voice/audio`, { method: "POST", body: fd });
-        toast(r.detail);
+        toast("Transcribing…");
+        try {
+          const r = await api(`/cases/${id}/voice/audio`, { method: "POST", body: fd });
+          if (r.transcript) { const tr = $("#tr"); tr.value = (tr.value ? tr.value + "\n" : "") + r.transcript; }
+          toast(r.detail || "Transcript ready");
+        } catch (e) { toast(e.message); }
       };
       recorder.start(); btn.classList.add("on"); btn.textContent = "■ Stop";
     } catch { toast("Microphone not available – type the transcript instead"); }
@@ -389,11 +414,36 @@ async function signoff(id) {
 }
 
 // ======================================================= router
+// ======================================================= AI SETTINGS
+async function aiSettings() {
+  tabs(null);
+  const c = aiConfig() || {};
+  app.innerHTML = `<h1>AI drafting</h1>
+    <div class="sub">Dictation → transcript, rough notes → tidy sections, and reading lab / drug-chart photos.
+      The AI key stays on the hospital's own server; this phone only needs its address and the ward code.</div>
+    <div class="card stack">
+      <div><label>AI server address</label><input id="aiurl" inputmode="url" placeholder="https://discharge-ai-xxxx.a.run.app" value="${esc(c.url || "")}"></div>
+      <div><label>Ward code</label><input id="aicode" type="password" autocomplete="off" value="${esc(c.code || "")}"></div>
+      <div><label>Black out the top of photos (%) – hides the patient name strip</label><input id="aimask" type="number" min="0" max="40" value="${esc(c.mask ?? 12)}"></div>
+    </div>
+    <button class="full" id="aisave">Save & test</button>
+    <button class="ghost full" style="margin-top:8px" id="aioff">Turn AI off on this phone</button>
+    <div class="card" style="margin-top:12px">What it never does: sign, submit, or fill a value it can't point to in your words or the photo.
+      Unclear values come back blank for you to type. Every drafted item must be confirmed before SR review, and all safety checks still run.</div>`;
+  $("#aisave").onclick = async () => {
+    const url = $("#aiurl").value.trim(), code = $("#aicode").value.trim(), mask = Math.max(0, Math.min(40, Number($("#aimask").value) || 0));
+    if (!/^https:\/\//.test(url) || !code) return toast("Enter an https:// address and the ward code");
+    try { const h = await aiHealth(url); saveAiConfig({ url, code, mask }); toast(`Connected · ${h.model}`); location.hash = "#/"; }
+    catch { toast("Can't reach that server – check the address"); }
+  };
+  $("#aioff").onclick = () => { saveAiConfig(null); toast("AI drafting off"); location.hash = "#/"; };
+}
+
 async function route() {
   const [, screen, id] = (location.hash || "#/").split("/");
   try {
     if (!screen) return await board();
-    await ({ capture, review, sr, signoff }[screen] || board)(id);
+    await ({ capture, review, sr, signoff, ai: aiSettings }[screen] || board)(id);
     window.scrollTo(0, 0);
   } catch (e) { app.innerHTML = `<div class="card">${esc(e.message)}</div>`; }
 }
