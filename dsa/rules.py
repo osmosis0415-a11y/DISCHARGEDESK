@@ -1,6 +1,6 @@
-"""15-rule Clinical Safety & PM-JAY/TPA audit engine.
+"""Clinical Safety & PM-JAY/TPA audit engine.
 
-R01-R14 are deterministic Python. R15 is the optional Claude cross-check (see llm_check.py),
+R01-R14, OB1-OB4 and C01 (claim query gaps) are deterministic Python. R15 is the optional Claude cross-check (see llm_check.py),
 whose flags are advisory, evidence-validated and capped at WARN.
 
 Every rule only *reads* the case. No rule writes clinical text or values; suggested_action
@@ -746,6 +746,84 @@ def ob4_sections(case: Case) -> list[Flag]:
     return [make_flag("OB4", Severity.WARN, Category.DATA, "OBG sections missing",
                       "Not documented: " + ", ".join(m.split(".")[-1].replace("_", " ") for m in missing) + ".",
                       [Evidence(path=m) for m in missing], key=",".join(missing))]
+
+
+# ------------------------------------------------------------------ C01
+# Claim query gaps: the things a PM-JAY / TPA / CGHS medical auditor asks about that the
+# mandatory-field and date rules above don't already catch. WARN only: the SR acknowledges or fixes.
+INSURED = (Payer.PMJAY, Payer.TPA, Payer.CGHS_ECHS)
+VAGUE_DIAGNOSIS = re.compile(
+    r"\?|\b(r/o|rule out|ruled out|under evaluation|for evaluation|to be evaluated|query|suspected|probable|"
+    r"provisional|differential|ddx|yet to be|awaiting)\b", re.I)
+HAS_DATE = re.compile(
+    r"\b\d{1,2}[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?\b|\b\d{4}-\d{2}-\d{2}\b|"
+    r"\b\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", re.I)
+DELIVERY_WORDS = {
+    "LSCS": r"\b(lscs|caesarean|cesarean|c-section)\b",
+    "VAGINAL_DELIVERY": r"\b(delivery|nvd|vaginal)\b",
+    "INSTRUMENTAL": r"\b(forceps|vacuum|ventouse|instrumental)\b",
+    "ABORTION": r"\b(abortion|d\s*&\s*c|evacuation)\b",
+    "MTP": r"\b(mtp)\b",
+    "ECTOPIC": r"\b(ectopic|salpingectomy|laparotomy|laparoscop\w*)\b",
+}
+
+
+def dated_by_delivery(case: Case, procedure: str) -> bool:
+    dl = case.course.delivery
+    return bool(dl and dl.at and re.search(DELIVERY_WORDS[dl.event], procedure, re.I))
+
+
+@rule("C01", "Claim query gaps (insured stays)")
+def c01_claim_gaps(case: Case) -> list[Flag]:
+    a, c = case.admission, case.course
+    if a.payer not in INSURED:
+        return []
+    flags = []
+    if c.final_diagnosis:
+        m = VAGUE_DIAGNOSIS.search(c.final_diagnosis)
+        if m:
+            flags.append(make_flag(
+                "C01", Severity.WARN, Category.CLAIM, "Final diagnosis reads as unconfirmed",
+                f"Final diagnosis contains '{m.group(0)}'. {a.payer.value} auditors query or cut claims "
+                "where the final diagnosis is not confirmed.",
+                [Evidence(path="course.final_diagnosis", value=c.final_diagnosis)],
+                "Write the confirmed diagnosis, or state what the work-up established."))
+    undated = [(i, p) for i, p in enumerate(c.procedures)
+               if p and not HAS_DATE.search(p) and not dated_by_delivery(case, p)]
+    if undated:
+        flags.append(make_flag(
+            "C01", Severity.WARN, Category.CLAIM, "Procedure without a date",
+            "No date on: " + ", ".join(f"'{p}'" for _, p in undated) + ". Package claims are checked against "
+            "the procedure date and the OT / procedure note.",
+            [Evidence(path=f"course.procedures[{i}]", value=p) for i, p in undated],
+            "Add the date from the OT register or procedure note.", key=",".join(p for _, p in undated)))
+    has_results = any(p.results for p in case.labs) or bool(case.imaging)
+    if not has_results:
+        flags.append(make_flag(
+            "C01", Severity.WARN, Category.CLAIM, "No investigations recorded",
+            f"No lab or imaging results are recorded for this {a.payer.value} stay. Insurers query a claim "
+            "with no work-up attached.",
+            [Evidence(path="labs", value="[]"), Evidence(path="imaging", value="[]")],
+            "Add this admission's reports (lab PDF, typed values or imaging impressions)."))
+    if not is_death(case):
+        for i, t in enumerate(c.icu_transfers):
+            if t.transferred_at and not t.returned_at:
+                flags.append(make_flag(
+                    "C01", Severity.WARN, Category.CLAIM, "ICU stay without step-down time",
+                    f"ICU transfer on {t.transferred_at.date()} has no return time, so ICU days can't be "
+                    "counted or defended.",
+                    [Evidence(path=f"course.icu_transfers[{i}].returned_at")],
+                    "Add the step-down time from the ICU transfer note."))
+    no_report = [(i, s) for i, s in enumerate(case.imaging) if not (s.impression or "").strip()]
+    if no_report:
+        flags.append(make_flag(
+            "C01", Severity.WARN, Category.CLAIM, "Imaging without a report",
+            "No impression recorded for: " + ", ".join(
+                (s.modality + (" " + s.region if s.region else "")) for _, s in no_report)
+            + ". Insurers ask for the report of every billed study.",
+            [Evidence(path=f"imaging[{i}].impression") for i, _ in no_report],
+            "Type the radiology impression, or attach the report."))
+    return flags
 
 
 # ------------------------------------------------------------------ engine

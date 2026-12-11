@@ -564,6 +564,49 @@ rule("OB4", c => {
     missing.map(m => ev(m)), null, missing.join(","))];
 });
 
+// ------------------------------------------------------------------ C01 claim query gaps (insured stays)
+const INSURED = ["PMJAY", "TPA", "CGHS_ECHS"];
+const VAGUE_DIAGNOSIS = /\?|\b(r\/o|rule out|ruled out|under evaluation|for evaluation|to be evaluated|query|suspected|probable|provisional|differential|ddx|yet to be|awaiting)\b/i;
+const HAS_DATE = /\b\d{1,2}[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i;
+export const DELIVERY_WORDS = {
+  LSCS: /\b(lscs|caesarean|cesarean|c-section)\b/i,
+  VAGINAL_DELIVERY: /\b(delivery|nvd|vaginal)\b/i,
+  INSTRUMENTAL: /\b(forceps|vacuum|ventouse|instrumental)\b/i,
+  ABORTION: /\b(abortion|d\s*&\s*c|evacuation)\b/i,
+  MTP: /\b(mtp)\b/i,
+  ECTOPIC: /\b(ectopic|salpingectomy|laparotomy|laparoscop\w*)\b/i,
+};
+const datedByDelivery = (c, p) => { const dl = c.course.delivery; return !!(dl && dl.at && DELIVERY_WORDS[dl.event].test(p)); };
+
+rule("C01", c => {
+  const a = c.admission, k = c.course, f = [];
+  if (!INSURED.includes(a.payer)) return [];
+  if (k.final_diagnosis) {
+    const m = k.final_diagnosis.match(VAGUE_DIAGNOSIS);
+    if (m) f.push(flag("C01", "WARN", "CLAIM", "Final diagnosis reads as unconfirmed",
+      `Final diagnosis contains '${m[0]}'. ${a.payer} auditors query or cut claims where the final diagnosis is not confirmed.`,
+      [ev("course.final_diagnosis", k.final_diagnosis)], "Write the confirmed diagnosis, or state what the work-up established."));
+  }
+  const undated = (k.procedures || []).map((p, i) => [i, p]).filter(([, p]) => p && !HAS_DATE.test(p) && !datedByDelivery(c, p));
+  if (undated.length) f.push(flag("C01", "WARN", "CLAIM", "Procedure without a date",
+    "No date on: " + undated.map(([, p]) => `'${p}'`).join(", ") + ". Package claims are checked against the procedure date and the OT / procedure note.",
+    undated.map(([i, p]) => ev(`course.procedures[${i}]`, p)), "Add the date from the OT register or procedure note.", undated.map(([, p]) => p).join(",")));
+  const hasResults = c.labs.some(p => p.results.length) || c.imaging.length > 0;
+  if (!hasResults) f.push(flag("C01", "WARN", "CLAIM", "No investigations recorded",
+    `No lab or imaging results are recorded for this ${a.payer} stay. Insurers query a claim with no work-up attached.`,
+    [ev("labs", "[]"), ev("imaging", "[]")], "Add this admission's reports (lab PDF, typed values or imaging impressions)."));
+  if (!isDeath(c)) k.icu_transfers.forEach((t, i) => {
+    if (t.transferred_at && !t.returned_at) f.push(flag("C01", "WARN", "CLAIM", "ICU stay without step-down time",
+      `ICU transfer on ${dateOnly(t.transferred_at)} has no return time, so ICU days can't be counted or defended.`,
+      [ev(`course.icu_transfers[${i}].returned_at`)], "Add the step-down time from the ICU transfer note."));
+  });
+  const noReport = c.imaging.map((s, i) => [i, s]).filter(([, s]) => !(s.impression || "").trim());
+  if (noReport.length) f.push(flag("C01", "WARN", "CLAIM", "Imaging without a report",
+    "No impression recorded for: " + noReport.map(([, s]) => s.modality + (s.region ? " " + s.region : "")).join(", ") + ". Insurers ask for the report of every billed study.",
+    noReport.map(([i]) => ev(`imaging[${i}].impression`)), "Type the radiology impression, or attach the report."));
+  return f;
+});
+
 // ------------------------------------------------------------------ engine / workflow (dsa/engine.py)
 export const now = () => new Date().toISOString();
 export class WorkflowError extends Error {}

@@ -3,6 +3,7 @@
 // DEMO ONLY: cases live in this phone's localStorage. Use de-identified data; nothing is uploaded anywhere.
 import { FIXTURES } from "./data.js";
 import * as E from "./engine.js";
+import { chargeList } from "./charges.js";
 import { parseLabText, pdfToText } from "./labpdf.js";
 
 const KEY = "dd-cases-v1";
@@ -94,6 +95,7 @@ export async function localApi(method, path, body, me) {
       case "sr-complete":
         if (!["SR", "CONSULTANT"].includes(me.role)) throw new HttpError(403, "SR review must be completed by an SR");
         E.srComplete(c, me.user); return save(c);
+      case "charges": return { case_id: c.case_id, payer: c.admission.payer, rows: chargeList(c), claim_gaps: c.flags.filter(f => f.category === "CLAIM") };
       case "left": c.timeline.patient_left_at = E.now(); E.log(c, me.user, me.role, "BED_VACATED"); return save(c);
       case "drugs/text": {
         const n0 = c.drug_chart.length;

@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import engine
+from .charges import charge_list, charges_csv
 from .docx_gen import HospitalProfile, NotReadyError, build_print_pack, build_summary, doc_hash, to_bytes
 from .labpdf import parse_lab_pdf
 from .parsing import parse_drug_line
@@ -338,6 +339,18 @@ def docx(case_id: str, kind: str = "pack"):
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     headers={"Content-Disposition": f'attachment; filename="{c.case_id}-{kind_name}.docx"',
                              "X-Doc-Hash": doc_hash(data)})
+
+
+@app.get("/api/cases/{case_id}/charges")
+def charges(case_id: str, format: str = "json"):
+    """Charge-capture list for billing, plus the claim gaps the audit raised (CLAIM-category flags)."""
+    c = load(case_id)
+    if format == "csv":
+        return Response(charges_csv(c), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="{c.case_id}-charges.csv"'})
+    gaps = [f.model_dump(mode="json") for f in c.flags if f.category.value == "CLAIM"]
+    return {"case_id": c.case_id, "payer": c.admission.payer.value if c.admission.payer else None,
+            "rows": charge_list(c), "claim_gaps": gaps}
 
 
 class SignoffBody(BaseModel):

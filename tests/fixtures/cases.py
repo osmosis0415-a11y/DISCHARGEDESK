@@ -4,6 +4,7 @@ CASE_A / CASE_B are modelled on two real Word summaries the pilot hospital share
 (names, IDs, phone numbers, doctors and dates are replaced; clinical errors are kept as found).
 CASE_C / CASE_D / CASE_E reproduce the other Section 4 failure patterns from the brief.
 CLEAN is a corrected version of CASE_A that should pass.
+CASE_G is a made-up insured medicine stay that exercises the claim-gap rule (C01) and the charge list.
 """
 from __future__ import annotations
 
@@ -11,7 +12,7 @@ from copy import deepcopy
 from datetime import date, datetime
 
 from dsa.schema import (Admission, CauseOfDeath, Case, ClinicalCourse, DeathDetails, DeliveryDetails, DocumentType,
-                        DrugOrder, LabPanel, LabResult, ObstetricHistory, Outcome, Patient, Payer, Provenance, Sex,
+                        DrugOrder, IcuTransfer, ImagingStudy, LabPanel, LabResult, ObstetricHistory, Outcome, Patient, Payer, Provenance, Sex,
                         SignatureBlock, Source)
 
 
@@ -225,5 +226,37 @@ def case_f() -> Case:
     )
 
 
+# ---------------------------------------------------------------- CASE G (made up: TPA dengue stay, claim gaps + charges)
+def case_g() -> Case:
+    d0 = datetime(2025, 9, 10, 8)
+    return Case(
+        case_id="G-dengue-claim",
+        patient=Patient(name="PATIENT G", age_years=54, sex=Sex.M, uhid="U-0007", ward="Medicine"),
+        admission=Admission(department="General Medicine", consultant="DR G", payer=Payer.TPA, tpa_name="TPA Y",
+                            preauth_number="PA-2", outcome=Outcome.DISCHARGED, admission_type="EMERGENCY",
+                            date_of_admission=d0, date_of_discharge=datetime(2025, 9, 16, 11)),
+        labs=[LabPanel(panel="CBC", results=[lab("HB", 13.9, "g/dL", d0), lab("PLT", 18, "10^3/uL", d0), lab("TLC", 3.1, "10^3/uL", d0)]),
+              LabPanel(panel="CBC", results=[lab("PLT", 42, "10^3/uL", datetime(2025, 9, 12, 7))])],
+        imaging=[ImagingStudy(modality="USG", region="Abdomen", performed_at=datetime(2025, 9, 10, 12),
+                              impression="Mild ascites, gall bladder wall oedema"),
+                 ImagingStudy(modality="XRAY", region="Chest", performed_at=datetime(2025, 9, 11, 9))],
+        drug_chart=[drug("ip-1", "Ceftriaxone", 1, "g", "BD", form="INJ", dpd=2, days=5, route="IV", start=date(2025, 9, 10)),
+                    drug("ip-2", "Normal saline", 500, "ml", "TDS", form="IVF", dpd=3, days=3, route="IV", start=date(2025, 9, 11)),
+                    drug("ip-3", "Pan", 40, "mg", "OD", dpd=1, days=6)],
+        course=ClinicalCourse(
+            final_diagnosis="Dengue fever with thrombocytopenia ? dengue shock syndrome",
+            course_in_hospital=("Admitted with fever and platelet count 18,000. Transfused 2 units SDP on 10/09. "
+                                "Shifted to MICU on 11/09 for hypotension, managed with IV fluids and oxygen by mask. "
+                                "Foley catheterisation done for urine output monitoring. No intubation was needed. "
+                                "Shifted back to ward and improved."),
+            procedures=["Foley catheterisation 11/09/2025"],
+            inpatient_severity_criteria=["Platelet count 18,000 with hypotension needing ICU monitoring"],
+            icu_transfers=[IcuTransfer(transferred_at=datetime(2025, 9, 11, 14), reason="Hypotension")],
+            condition_at_discharge="Afebrile, haemodynamically stable", advice_on_discharge="Oral fluids, avoid NSAIDs",
+            follow_up="Medicine OPD after 1 week with CBC"),
+        signatures=SignatureBlock(department="General Medicine"),
+    )
+
+
 ALL = {"B": case_b, "B_CLEAN": clean_obg, "F": case_f,  # OBG first – primary pilot unit
-       "A": case_a, "CLEAN": clean, "C": case_c, "D": case_d, "E": case_e}
+       "A": case_a, "CLEAN": clean, "C": case_c, "D": case_d, "E": case_e, "G": case_g}
