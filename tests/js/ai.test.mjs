@@ -86,3 +86,26 @@ const ok = await post({ "X-Ward-Code": "ward-123", Origin: "https://osmosis0415-
 assert.equal(ok.status, 200); assert.equal(ok.headers.get("access-control-allow-origin"), "https://osmosis0415-a11y.github.io");
 srv.close();
 console.log("ai.test: all passed");
+
+// Cloudflare Worker entry (bundle = what gets pasted in the dashboard)
+{
+  const { execSync } = await import("node:child_process");
+  execSync("node scripts/bundle_worker.mjs");
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = fakeFetch;
+  try {
+    for (const mod of ["../../proxy/worker.mjs", "../../proxy/worker.bundle.js?x"]) {
+      const w = (await import(mod.endsWith("?x") ? new URL(mod, import.meta.url).href : mod)).default;
+      const env = { GEMINI_API_KEY: "k", WARD_CODE: "ward-123", GEMINI_MODEL: "m" };
+      const mk = (h) => new Request("https://w.example/v1/extract-labs", { method: "POST", headers: { "Content-Type": "application/json", ...h },
+        body: JSON.stringify({ image_b64: "QUJD", mime_type: "image/jpeg" }) });
+      assert.equal((await w.fetch(mk({}), env)).status, 401);
+      assert.equal((await w.fetch(mk({ "X-Ward-Code": "ward-123", Origin: "https://evil.example" }), env)).status, 403);
+      const r = await w.fetch(mk({ "X-Ward-Code": "ward-123", Origin: "https://osmosis0415-a11y.github.io" }), env);
+      assert.equal(r.status, 200); assert.equal((await r.json()).rows[0].value, 9.8);
+      const h = await (await w.fetch(new Request("https://w.example/healthz"), env)).json();
+      assert.equal(h.tier, "free"); assert.equal(h.configured, true);
+    }
+  } finally { globalThis.fetch = realFetch; }
+  console.log("worker: passed");
+}

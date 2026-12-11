@@ -13,7 +13,18 @@ The server is shared by Discharge Desk and the Surgery Ward Board. See `../pwa/j
 - The AI Studio Gemini API does not promise to keep data in India. If the hospital needs data residency, use the
   **Vertex AI** option below. With it, requests go to `asia-south1` (Mumbai) under your Google Cloud project.
 
-## Deploy on Cloud Run (Mumbai), about 10 minutes
+## Option A: Cloudflare Workers (free, no card), for testing with a free key
+1. Sign up at dash.cloudflare.com.
+2. Go to Workers & Pages → Create → Worker. Name it `discharge-ai`, deploy the Hello World example, then click **Edit code**.
+3. Replace all the code with [`worker.bundle.js`](worker.bundle.js), then Deploy. You can regenerate this file with `node scripts/bundle_worker.mjs`.
+4. Go to Settings → Variables and Secrets and add two **Secrets**: `GEMINI_API_KEY` (from aistudio.google.com/apikey) and `WARD_CODE` (a passphrase for your team).
+   You can also add Text variables `GEMINI_TIER=free` and `ALLOWED_ORIGINS=https://osmosis0415-a11y.github.io` (these are the defaults).
+5. Open `https://discharge-ai.<your-subdomain>.workers.dev/healthz`. It should show `"configured":true`.
+
+With the CLI instead: `cd proxy && npx wrangler deploy`, then `npx wrangler secret put GEMINI_API_KEY` and `npx wrangler secret put WARD_CODE`.
+Cloudflare runs the Worker worldwide, not only in India. Use it for fictional data only, and move to Option B (Vertex in Mumbai) for real patients.
+
+## Option B: Cloud Run (Mumbai), about 10 minutes
 You need a Google Cloud project with billing turned on, and the `gcloud` command-line tool (Cloud Shell in the browser has it).
 
 ```bash
