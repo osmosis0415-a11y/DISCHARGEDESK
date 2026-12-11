@@ -63,7 +63,7 @@ export async function localApi(method, path, body, me) {
   try {
     if (path === "/board" && method === "GET") {
       return Object.values(all).filter(c => !c.timeline.patient_left_at).map(c => ({
-        case_id: c.case_id, name: c.patient.name, ward: c.patient.ward, bed: c.patient.bed, department: c.admission.department,
+        case_id: c.case_id, name: c.patient.name, ward: c.patient.ward, bed: c.patient.bed, uhid: c.patient.uhid, ip_number: c.patient.ip_number, department: c.admission.department,
         doc_type: c.admission.document_type, payer: c.admission.payer, status: c.status, decision_at: c.timeline.discharge_decision_at,
         open_blocks: E.openBlockers(c).length, open_warns: E.openWarnings(c).length, turnaround: E.turnaround(c),
       })).sort((a, b) => (a.decision_at || "9999").localeCompare(b.decision_at || "9999"));
@@ -137,7 +137,7 @@ export async function localApi(method, path, body, me) {
         return { added: r.panels.reduce((n, p) => n + p.results.length, 0), unparsed_lines: r.unparsed, collected_at: r.collected, case: c };
       }
       case "labs/photo": case "drugs/photo": case "voice/transcript": case "voice/audio": {
-        if (!AI.aiReady()) throw new HttpError(503, "AI reading is not set up on this phone (tap ⚙ AI on the board). Type the values instead.");
+        if (!AI.aiReady()) throw new HttpError(503, "AI reading is not set up on this phone (open AI drafting from the board). Type the values instead.");
         try { return await aiAction(action, c, body, me, save); }
         catch (e) { throw new HttpError(e.status || 502, e.message); }
       }

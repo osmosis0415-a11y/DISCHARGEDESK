@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/js/parity.test.mjs && node tests/js/labpdf.test.mjs && node tests/js/docx.test.mjs && node tests/js/ai.test.mjs"
+    "test": "node tests/js/parity.test.mjs && node tests/js/labpdf.test.mjs && node tests/js/docx.test.mjs && node tests/js/ai.test.mjs && node tests/js/macros.test.mjs"
   },
   "devDependencies": {
     "docx": "9.16.2",

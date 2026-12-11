@@ -30,6 +30,8 @@ The app detects which mode it's in automatically. Served by `uvicorn dsa.api:app
 | 4 | Consultant | **Paper** | The consultant gets a printed copy of the summary plus a **Review & sign-off sheet** listing every flag and how it was resolved, and signs on paper. The JR or SR records the signature in the app. Mobile approval is optional. |
 | 5 | JR | Phone · **Sign-off** | The JR downloads the clean .docx for BackBone upload and taps "patient has left" to mark the bed free. |
 
+**Screen design (built for night shifts):** night colours by default (slate, teal), with a Day colours switch for bright wards. Lab values, doses, timers and bed numbers are in a monospace font so digits line up. On a desktop or tablet (1100 px and wider) the capture screen has three panes: the patient queue, the summary editor, and the case's labs and medicines with buttons that insert abnormal labs into the course or discharge medicines into the advice. Only values someone has checked are inserted. Drafts save on their own. Type `/` in any summary box for a template (`/lscs`, `/nvd`, `/vitals`, `/redflags`…, in `pwa/js/macros.js`). `Tab` jumps to the next `[blank]`, and a case can't go to checks while any blank is left. That way a template never puts in findings nobody observed.
+
 **Measured:** time from the discharge decision to JR submit, summary ready, consultant signed, and bed vacated (`engine.turnaround`). The board turns red after 120 min. That target is an assumption and should be set with the ward.
 
 ## Checks (`dsa/rules.py`)
@@ -66,6 +68,7 @@ These are enforced in code and tested:
 - A voice-derived section is kept only if its quote is actually in the transcript. Nothing is added that wasn't dictated.
 - The engine and generator never write clinical text. Suggested actions are shown to the doctor and never inserted into the summary.
 - AI findings can't block a case or clear one.
+- Templates hold no ready-made values. Every observed finding is a `[blank]`, and a case with blanks left can't go to checks.
 
 ## Word output (`dsa/docx_gen.py`)
 

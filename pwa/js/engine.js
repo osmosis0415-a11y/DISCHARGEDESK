@@ -143,7 +143,7 @@ export function ckdEpi2021(cr, age, sex) {
   return e * (female ? 1.012 : 1);
 }
 const thousands = v => v > 1000 ? v / 1000 : v;
-function isAbnormal(r) {
+export function isAbnormal(r) {
   if (r.value == null) return false;
   let lohi = null;
   const m = (r.reference_range || "").match(/^\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)/);
