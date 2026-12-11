@@ -16,7 +16,7 @@
 const makeConfig = (env = {}) => ({
   port: Number(env.PORT || 8080),
   backend: env.GEMINI_BACKEND || "aistudio",           // "aistudio" (API key) or "vertex" (service account, region-pinned)
-  apiKey: env.GEMINI_API_KEY || "",
+  apiKey: env.GEMINI_API_KEY || env.GEMINIAPIKEY || "",   // GEMINIAPIKEY: name as saved in the pilot Cloudflare dashboard
   model: env.GEMINI_MODEL || "gemini-3.8-flash",
   tier: env.GEMINI_TIER === "paid" ? "paid" : "free",   // free-tier keys: Google may use inputs to improve products -> fictional data only
   vertexProject: env.VERTEX_PROJECT || "",
