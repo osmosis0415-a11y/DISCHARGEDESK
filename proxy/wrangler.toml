@@ -1,0 +1,8 @@
+name = "discharge-ai"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+
+[vars]
+GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_TIER = "free"
+ALLOWED_ORIGINS = "https://osmosis0415-a11y.github.io"

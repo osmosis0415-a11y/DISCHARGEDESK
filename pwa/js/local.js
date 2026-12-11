@@ -5,6 +5,7 @@ import { FIXTURES } from "./data.js";
 import * as E from "./engine.js";
 import { chargeList } from "./charges.js";
 import { parseLabText, pdfToText } from "./labpdf.js";
+import * as AI from "./ai.js";
 
 const KEY = "dd-cases-v1";
 const read = () => JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -63,7 +64,7 @@ export async function localApi(method, path, body, me) {
   try {
     if (path === "/board" && method === "GET") {
       return Object.values(all).filter(c => !c.timeline.patient_left_at).map(c => ({
-        case_id: c.case_id, name: c.patient.name, ward: c.patient.ward, bed: c.patient.bed, department: c.admission.department,
+        case_id: c.case_id, name: c.patient.name, ward: c.patient.ward, bed: c.patient.bed, uhid: c.patient.uhid, ip_number: c.patient.ip_number, department: c.admission.department,
         doc_type: c.admission.document_type, payer: c.admission.payer, status: c.status, decision_at: c.timeline.discharge_decision_at,
         open_blocks: E.openBlockers(c).length, open_warns: E.openWarnings(c).length, turnaround: E.turnaround(c),
       })).sort((a, b) => (a.decision_at || "9999").localeCompare(b.decision_at || "9999"));
@@ -137,8 +138,11 @@ export async function localApi(method, path, body, me) {
         c.labs.push(...r.panels); save(c);
         return { added: r.panels.reduce((n, p) => n + p.results.length, 0), unparsed_lines: r.unparsed, collected_at: r.collected, case: c };
       }
-      case "labs/photo": case "drugs/photo": case "voice/transcript": case "voice/audio":
-        throw new HttpError(503, "In this demo, photo and voice reading are switched off (they need the hospital server and an AI key). Type the values instead.");
+      case "labs/photo": case "drugs/photo": case "voice/transcript": case "voice/audio": {
+        if (!AI.aiReady()) throw new HttpError(503, "AI reading is not set up on this phone (open AI drafting from the board). Type the values instead.");
+        try { return await aiAction(action, c, body, me, save); }
+        catch (e) { throw new HttpError(e.status || 502, e.message); }
+      }
     }
     if (action.startsWith("flags/") && action.endsWith("/resolve")) {
       E.resolveFlag(c, action.split("/")[1], body.action, body.note, me.user, me.role); return save(c);
@@ -166,4 +170,44 @@ export async function localDocx(id, kind, me) {
     all[id] = c; write(all);
   }
   return { blob, filename: `${id}-${{ upload: "summary", draft: "DRAFT", pack: "print-pack" }[kind] || kind}.docx` };
+}
+
+// ---- AI drafting (Gemini through the ward's proxy). Everything is grounded in ai.js and left for the JR to confirm.
+const COURSE_SECTIONS = ["chief_complaints", "history", "menstrual_history", "past_history", "personal_history", "family_history",
+  "examination", "per_speculum_vaginal", "per_rectal", "provisional_diagnosis", "final_diagnosis", "course_in_hospital",
+  "advice_on_discharge", "follow_up", "condition_at_discharge"];
+async function aiAction(action, c, body, me, save) {
+  const ref = `ai-${action.replace("/", "-")}-${new Date().toISOString()}`;
+  if (action === "voice/audio") {
+    const r = await AI.aiTranscribe(body.get("file"));
+    E.log(c, me.user, me.role, "AI_TRANSCRIBE", r.model); save(c);
+    return { transcript: r.transcript, detail: "Transcript ready – read it, correct it, then tap Fill sections" };
+  }
+  if (action === "voice/transcript") {
+    const text = AI.redact(body.text, c);
+    const r = await AI.aiSections(text, body.mode === "notes" ? "notes" : "dictation", COURSE_SECTIONS);
+    const { kept, dropped } = AI.groundSections(r.sections, r.input_used || text);
+    const filled = [], skipped = [];
+    for (const [k, v] of Object.entries(kept)) {
+      if (c.course[k]) { skipped.push(k); continue; }   // never overwrite what a doctor already typed
+      c.course[k] = v; filled.push(k);
+    }
+    if (filled.length) Object.assign(c.course.provenance, { source: "VOICE", raw_text: text, image_ref: ref, needs_confirmation: true, confirmed_by: null, confirmed_at: null });
+    E.log(c, me.user, me.role, "AI_SECTIONS", `${r.model}: filled ${filled.join(",") || "none"}; dropped ${dropped.length}`); save(c);
+    return { filled, skipped, dropped, case: c };
+  }
+  const file = body.get("file");
+  const img = await AI.prepareImage(file, Number(AI.aiConfig()?.mask ?? 12));
+  if (action === "labs/photo") {
+    const r = await AI.aiExtract("labs", img);
+    const panels = AI.labRowsToPanels(r, ref);
+    c.labs.push(...panels); E.log(c, me.user, me.role, "AI_LABS", r.model); save(c);
+    const n = panels.reduce((s, p) => s + p.results.length, 0), blank = panels.reduce((s, p) => s + p.results.filter(x => x.value == null).length, 0);
+    return { added: n, blank, case: c };
+  }
+  const phase = body.get("phase") || "INPATIENT";
+  const r = await AI.aiExtract("drugs", img);
+  const rows = AI.drugRowsToOrders(r, ref, phase, c.drug_chart.length, E);
+  c.drug_chart.push(...rows); E.log(c, me.user, me.role, "AI_DRUGS", r.model); save(c);
+  return { added: rows.length, blank: rows.filter(d => d.dose_value == null).length, case: c };
 }

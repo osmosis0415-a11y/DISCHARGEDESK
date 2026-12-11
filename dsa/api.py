@@ -82,6 +82,7 @@ def board():
         start = c.timeline.discharge_decision_at
         out.append({
             "case_id": c.case_id, "name": c.patient.name, "ward": c.patient.ward, "bed": c.patient.bed,
+            "uhid": c.patient.uhid, "ip_number": c.patient.ip_number,
             "department": c.admission.department, "doc_type": c.admission.document_type.value,
             "payer": c.admission.payer.value if c.admission.payer else None, "status": c.status,
             "decision_at": start.isoformat() if start else None,

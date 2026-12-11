@@ -1,7 +1,7 @@
 // Caches the app shell (relative to wherever the app is hosted). Patient data and /api/* are never cached.
-const SHELL = "dd-shell-v3";
-const FILES = ["./", "./index.html", "./app.js", "./styles.css", "./manifest.webmanifest", "./icon.svg",
-  "./js/engine.js", "./js/data.js", "./js/local.js", "./js/docxgen.js", "./js/charges.js", "./js/labpdf.js",
+const SHELL = "dd-shell-v7";
+const FILES = ["./", "./index.html", "./app.js", "./styles.css", "./manifest.webmanifest", "./icon.svg", "./fonts/inter.woff2", "./fonts/jbmono.woff2",
+  "./js/engine.js", "./js/data.js", "./js/local.js", "./js/docxgen.js", "./js/charges.js", "./js/labpdf.js", "./js/ai.js", "./js/macros.js",
   "./vendor/docx.iife.js", "./vendor/pdf.min.mjs", "./vendor/pdf.worker.min.mjs"];
 self.addEventListener("install", e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks =>
