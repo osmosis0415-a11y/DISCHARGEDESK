@@ -90,9 +90,11 @@ async function call(route, body) {
   if (!cfg?.url || !cfg?.code) throw Object.assign(new Error("AI is not set up on this phone. Tap ⚙ AI on the board."), { status: 503 });
   let res;
   try {
-    res = await fetch(cfg.url.replace(/\/+$/, "") + route, { method: "POST",
+    res = await fetch(cfg.url.replace(/\/+$/, "") + route, { method: "POST", signal: AbortSignal.timeout(90000),
       headers: { "Content-Type": "application/json", "X-Ward-Code": cfg.code }, body: JSON.stringify(body) });
-  } catch { throw Object.assign(new Error("Can't reach the AI server – check the internet, or type the values."), { status: 503 }); }
+  } catch (e) {
+    throw Object.assign(new Error(e?.name === "TimeoutError" ? "The AI took too long – try again, or type the values." : "Can't reach the AI server – check the internet, or type the values."), { status: 503 });
+  }
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(j.detail || `AI server error ${res.status}`), { status: res.status });
   return j;

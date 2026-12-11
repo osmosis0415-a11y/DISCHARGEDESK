@@ -18,6 +18,7 @@ const makeConfig = (env = {}) => ({
   backend: env.GEMINI_BACKEND || "aistudio",           // "aistudio" (API key) or "vertex" (service account, region-pinned)
   apiKey: env.GEMINI_API_KEY || env.GEMINIAPIKEY || "",   // GEMINIAPIKEY: name as saved in the pilot Cloudflare dashboard
   model: env.GEMINI_MODEL || "gemini-3.8-flash",
+  fallbacks: (env.GEMINI_FALLBACK_MODELS || "gemini-3.6-flash,gemini-3.5-flash-lite").split(",").map(s => s.trim()).filter(Boolean),
   tier: env.GEMINI_TIER === "paid" ? "paid" : "free",   // free-tier keys: Google may use inputs to improve products -> fictional data only
   vertexProject: env.VERTEX_PROJECT || "",
   vertexRegion: env.VERTEX_REGION || "asia-south1",
@@ -103,6 +104,17 @@ async function vertexToken(fetchImpl) {
 }
 
 async function gemini({ system, parts, schema }, fetchImpl, cfg) {
+  // Try the main model, then fallbacks when it is busy, rate-limited or not offered to this key.
+  const models = [cfg.model, ...(cfg.fallbacks || [])].filter((m, i, a) => m && a.indexOf(m) === i);
+  let last = null;
+  for (const model of models) {
+    try { return await geminiOnce({ system, parts, schema }, fetchImpl, { ...cfg, model }); }
+    catch (e) { last = e; if (!e.retryable) throw e; }
+  }
+  throw last;
+}
+
+async function geminiOnce({ system, parts, schema }, fetchImpl, cfg) {
   let url, headers = { "Content-Type": "application/json" };
   if (cfg.backend === "vertex") {
     url = `https://${cfg.vertexRegion}-aiplatform.googleapis.com/v1/projects/${cfg.vertexProject}/locations/${cfg.vertexRegion}/publishers/google/models/${cfg.model}:generateContent`;
@@ -111,24 +123,28 @@ async function gemini({ system, parts, schema }, fetchImpl, cfg) {
     url = `https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:generateContent`;
     headers["x-goog-api-key"] = cfg.apiKey;
   }
-  const body = (withSchema) => JSON.stringify({
+  const body = (withSchema, p) => JSON.stringify({
     systemInstruction: { parts: [{ text: system }] },
-    contents: [{ role: "user", parts }],
+    contents: [{ role: "user", parts: p }],
     generationConfig: { responseMimeType: "application/json", ...(withSchema ? { responseSchema: schema } : {}) },
   });
-  let r = await fetchImpl(url, { method: "POST", headers, body: body(true) });
+  let r = await fetchImpl(url, { method: "POST", headers, body: body(true, parts) });
   if (r.status === 400) {
     // Some model versions reject parts of the schema; retry with JSON mode + the schema described in the prompt.
-    parts = [...parts, { text: "Reply as JSON matching this schema: " + JSON.stringify(schema) }];
-    r = await fetchImpl(url, { method: "POST", headers, body: body(false) });
+    r = await fetchImpl(url, { method: "POST", headers, body: body(false, [...parts, { text: "Reply as JSON matching this schema: " + JSON.stringify(schema) }]) });
   }
-  if (!r.ok) throw new HttpErr(502, `AI service error (${r.status})`);
+  if (!r.ok) {
+    let why = ""; try { why = String((await r.json())?.error?.message || "").slice(0, 160); } catch {}
+    const err = new HttpErr(502, `AI service error (${r.status}${why ? ": " + why : ""})`);
+    err.retryable = [404, 429, 500, 503].includes(r.status);
+    throw err;
+  }
   const j = await r.json();
   if (j.promptFeedback?.blockReason) throw new HttpErr(422, "The AI declined this input. Enter the values by hand.");
   const cand = j.candidates?.[0];
   const text = (cand?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
   if (!text) throw new HttpErr(422, "The AI returned nothing. Enter the values by hand.");
-  try { return JSON.parse(text); }
+  try { const out = JSON.parse(text); out.__model = cfg.model; return out; }
   catch { throw new HttpErr(502, "The AI reply was not readable. Try again or type the values."); }
 }
 
@@ -145,7 +161,7 @@ async function handle(route, body, fetchImpl, cfg) {
     if (!AUD.has(mime) || !b64ok(body.audio_b64)) throw new HttpErr(400, "Send audio_b64 and an audio mime_type.");
     const out = await gemini({ system: PROMPTS.transcribe, schema: SCHEMAS.transcribe,
       parts: [{ inline_data: { mime_type: mime, data: body.audio_b64 } }, { text: "Transcribe this dictation." }] }, fetchImpl, cfg);
-    return { transcript: scrub(String(out.transcript || "")), model: cfg.model };
+    return { transcript: scrub(String(out.transcript || "")), model: out.__model || cfg.model };
   }
   if (route === "/v1/sections") {
     const text = scrub(body.text);
@@ -156,7 +172,7 @@ async function handle(route, body, fetchImpl, cfg) {
       parts: [{ text: `${how} Allowed sections: ${fields.join(", ")}.\n\nINPUT:\n${text}` }] }, fetchImpl, cfg);
     const sections = (out.sections || []).filter(s => s && fields.includes(s.field) && typeof s.text === "string")
       .map(s => ({ field: s.field, text: s.text, supporting_quote: String(s.supporting_quote || "") }));
-    return { sections, input_used: text, model: cfg.model };
+    return { sections, input_used: text, model: out.__model || cfg.model };
   }
   if (route === "/v1/extract-labs" || route === "/v1/extract-drugs") {
     const mime = String(body.mime_type || "");
@@ -166,7 +182,7 @@ async function handle(route, body, fetchImpl, cfg) {
       parts: [{ inline_data: { mime_type: mime, data: body.image_b64 } },
         { text: labs ? "Extract every lab result row visible." : "Extract every medicine row visible." }] }, fetchImpl, cfg);
     const rows = Array.isArray(out.rows) ? out.rows.filter(r => r && typeof r.raw_text === "string") : [];
-    return { ...(labs ? { collected_on_raw: out.collected_on_raw ?? null } : {}), rows, model: cfg.model };
+    return { ...(labs ? { collected_on_raw: out.collected_on_raw ?? null } : {}), rows, model: out.__model || cfg.model };
   }
   throw new HttpErr(404, "Unknown route");
 }

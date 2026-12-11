@@ -1,5 +1,5 @@
 // Caches the app shell (relative to wherever the app is hosted). Patient data and /api/* are never cached.
-const SHELL = "dd-shell-v4";
+const SHELL = "dd-shell-v5";
 const FILES = ["./", "./index.html", "./app.js", "./styles.css", "./manifest.webmanifest", "./icon.svg",
   "./js/engine.js", "./js/data.js", "./js/local.js", "./js/docxgen.js", "./js/labpdf.js", "./js/ai.js",
   "./vendor/docx.iife.js", "./vendor/pdf.min.mjs", "./vendor/pdf.worker.min.mjs"];
