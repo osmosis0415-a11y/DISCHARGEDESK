@@ -1,0 +1,2103 @@
+{
+ "$defs": {
+  "Admission": {
+   "additionalProperties": false,
+   "properties": {
+    "document_type": {
+     "$ref": "#/$defs/DocumentType",
+     "default": "DISCHARGE"
+    },
+    "outcome": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Outcome"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "department": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Department in the document header",
+     "title": "Department"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "consultant": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Admitting consultant(s) as printed",
+     "title": "Consultant"
+    },
+    "unit_chief": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit Chief"
+    },
+    "payer": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Payer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "pmjay_beneficiary_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pmjay Beneficiary Id"
+    },
+    "pmjay_package_code": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Pmjay Package Code"
+    },
+    "tpa_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Tpa Name"
+    },
+    "preauth_number": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Preauth Number"
+    },
+    "date_of_admission": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Date Of Admission"
+    },
+    "date_of_discharge": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "DOD; for deaths = date/time of death",
+     "title": "Date Of Discharge"
+    },
+    "admission_type": {
+     "anyOf": [
+      {
+       "enum": [
+        "EMERGENCY",
+        "ELECTIVE",
+        "DAYCARE"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Admission Type"
+    }
+   },
+   "title": "Admission",
+   "type": "object"
+  },
+  "AuditEvent": {
+   "additionalProperties": false,
+   "properties": {
+    "at": {
+     "format": "date-time",
+     "title": "At",
+     "type": "string"
+    },
+    "actor": {
+     "title": "Actor",
+     "type": "string"
+    },
+    "role": {
+     "$ref": "#/$defs/Role"
+    },
+    "action": {
+     "title": "Action",
+     "type": "string"
+    },
+    "detail": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Detail"
+    },
+    "content_hash": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Content Hash"
+    }
+   },
+   "required": [
+    "at",
+    "actor",
+    "role",
+    "action"
+   ],
+   "title": "AuditEvent",
+   "type": "object"
+  },
+  "Category": {
+   "enum": [
+    "SAFETY",
+    "CLAIM",
+    "LEGAL",
+    "FORMAT",
+    "DATA"
+   ],
+   "title": "Category",
+   "type": "string"
+  },
+  "CauseOfDeath": {
+   "additionalProperties": false,
+   "description": "WHO / MCCD Form-4 style chain.",
+   "properties": {
+    "immediate": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Immediate"
+    },
+    "antecedent": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Antecedent"
+    },
+    "underlying": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Underlying"
+    },
+    "contributory": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Contributory"
+    }
+   },
+   "title": "CauseOfDeath",
+   "type": "object"
+  },
+  "ClinicalCourse": {
+   "additionalProperties": false,
+   "properties": {
+    "chief_complaints": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Chief Complaints"
+    },
+    "history": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "History"
+    },
+    "past_history": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Past History"
+    },
+    "personal_history": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Personal History"
+    },
+    "family_history": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Family History"
+    },
+    "menstrual_history": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Menstrual History"
+    },
+    "obstetric_history": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ObstetricHistory"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "examination": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "General + systemic examination",
+     "title": "Examination"
+    },
+    "per_speculum_vaginal": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "PS/PV findings (OBG)",
+     "title": "Per Speculum Vaginal"
+    },
+    "per_rectal": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Per Rectal"
+    },
+    "delivery": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DeliveryDetails"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "provisional_diagnosis": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Provisional Diagnosis"
+    },
+    "final_diagnosis": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Final Diagnosis"
+    },
+    "comorbidities": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Comorbidities",
+     "type": "array"
+    },
+    "course_in_hospital": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Course In Hospital"
+    },
+    "procedures": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Procedures",
+     "type": "array"
+    },
+    "inpatient_severity_criteria": {
+     "description": "Clinician-documented reasons the stay needed admission (claim defence)",
+     "items": {
+      "type": "string"
+     },
+     "title": "Inpatient Severity Criteria",
+     "type": "array"
+    },
+    "condition_at_discharge": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Condition At Discharge"
+    },
+    "advice_on_discharge": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Advice On Discharge"
+    },
+    "follow_up": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Follow Up"
+    },
+    "icu_transfers": {
+     "items": {
+      "$ref": "#/$defs/IcuTransfer"
+     },
+     "title": "Icu Transfers",
+     "type": "array"
+    },
+    "death": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/DeathDetails"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "provenance": {
+     "$ref": "#/$defs/Provenance"
+    }
+   },
+   "title": "ClinicalCourse",
+   "type": "object"
+  },
+  "ConsultantSignoff": {
+   "additionalProperties": false,
+   "description": "Consultants mostly sign on paper. The JR/SR records that the printed,\nflag-summarised copy was signed; mobile approval is an optional path.",
+   "properties": {
+    "method": {
+     "enum": [
+      "PAPER_SIGNATURE",
+      "MOBILE_APPROVE"
+     ],
+     "title": "Method",
+     "type": "string"
+    },
+    "consultant_name": {
+     "title": "Consultant Name",
+     "type": "string"
+    },
+    "signed_at": {
+     "format": "date-time",
+     "title": "Signed At",
+     "type": "string"
+    },
+    "recorded_by": {
+     "title": "Recorded By",
+     "type": "string"
+    },
+    "recorded_by_role": {
+     "$ref": "#/$defs/Role"
+    },
+    "printed_doc_hash": {
+     "description": "SHA-256 of the print pack the consultant signed",
+     "title": "Printed Doc Hash",
+     "type": "string"
+    },
+    "signed_copy_image_ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Photo of the signed page, optional",
+     "title": "Signed Copy Image Ref"
+    },
+    "consultant_comments": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Handwritten changes transcribed by JR/SR",
+     "title": "Consultant Comments"
+    }
+   },
+   "required": [
+    "method",
+    "consultant_name",
+    "signed_at",
+    "recorded_by",
+    "recorded_by_role",
+    "printed_doc_hash"
+   ],
+   "title": "ConsultantSignoff",
+   "type": "object"
+  },
+  "DeathDetails": {
+   "additionalProperties": false,
+   "properties": {
+    "time_of_death": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Time Of Death"
+    },
+    "cause": {
+     "$ref": "#/$defs/CauseOfDeath"
+    },
+    "resuscitation_note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Resuscitation Note"
+    },
+    "family_counseling_note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Family Counseling Note"
+    },
+    "body_handed_over_to": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Body Handed Over To"
+    },
+    "mlc": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Mlc"
+    }
+   },
+   "title": "DeathDetails",
+   "type": "object"
+  },
+  "DeliveryDetails": {
+   "additionalProperties": false,
+   "description": "Only for obstetric admissions (delivery / abortion / ectopic).",
+   "properties": {
+    "event": {
+     "enum": [
+      "VAGINAL_DELIVERY",
+      "LSCS",
+      "INSTRUMENTAL",
+      "ABORTION",
+      "ECTOPIC",
+      "MTP"
+     ],
+     "title": "Event",
+     "type": "string"
+    },
+    "at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "At"
+    },
+    "gestational_age_weeks": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Gestational Age Weeks"
+    },
+    "baby_sex": {
+     "anyOf": [
+      {
+       "enum": [
+        "M",
+        "F",
+        "AMBIGUOUS"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Baby Sex"
+    },
+    "baby_weight_kg": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Baby Weight Kg"
+    },
+    "apgar_1_5": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Apgar 1 5"
+    },
+    "indication": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Indication for LSCS / instrumental",
+     "title": "Indication"
+    },
+    "third_stage_note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Oxytocin / blood loss / PPH",
+     "title": "Third Stage Note"
+    },
+    "anti_d_note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Anti-D given or reason not given (Rh-negative mothers)",
+     "title": "Anti D Note"
+    }
+   },
+   "required": [
+    "event"
+   ],
+   "title": "DeliveryDetails",
+   "type": "object"
+  },
+  "DischargeTimeline": {
+   "additionalProperties": false,
+   "description": "Primary product metric: decision-to-discharge turnaround (bed release).\nStamped by the app at each step; the clinician can correct with a note.",
+   "properties": {
+    "discharge_decision_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Consultant/SR says 'discharge today'",
+     "title": "Discharge Decision At"
+    },
+    "capture_started_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Capture Started At"
+    },
+    "jr_submitted_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Jr Submitted At"
+    },
+    "sr_reviewed_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sr Reviewed At"
+    },
+    "printed_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Printed At"
+    },
+    "consultant_signed_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Consultant Signed At"
+    },
+    "patient_left_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Bed vacated (nurse/JR taps)",
+     "title": "Patient Left At"
+    },
+    "expected_discharge_date": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Expected Discharge Date"
+    }
+   },
+   "title": "DischargeTimeline",
+   "type": "object"
+  },
+  "DocumentType": {
+   "enum": [
+    "DISCHARGE",
+    "DEATH",
+    "LAMA",
+    "REFERRAL"
+   ],
+   "title": "DocumentType",
+   "type": "string"
+  },
+  "DrugOrder": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "description": "Stable row id, e.g. 'ip-3' or 'dc-1'",
+     "title": "Id",
+     "type": "string"
+    },
+    "phase": {
+     "default": "INPATIENT",
+     "enum": [
+      "INPATIENT",
+      "DISCHARGE"
+     ],
+     "title": "Phase",
+     "type": "string"
+    },
+    "form": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "TAB, CAP, INJ, SYP, NEB, IVF, ...",
+     "title": "Form"
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Generic or brand as written",
+     "title": "Name"
+    },
+    "generic": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Normalised generic, lowercase",
+     "title": "Generic"
+    },
+    "dose_value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Dose Value"
+    },
+    "dose_unit": {
+     "anyOf": [
+      {
+       "enum": [
+        "mg",
+        "g",
+        "mcg",
+        "IU",
+        "ml",
+        "units",
+        "mEq"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Dose Unit"
+    },
+    "route": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Route"
+    },
+    "frequency": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "As written: 1-0-1, BD, TDS, SOS ...",
+     "title": "Frequency"
+    },
+    "doses_per_day": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Doses Per Day"
+    },
+    "duration_days": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Duration Days"
+    },
+    "start_date": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Start Date"
+    },
+    "stop_date": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Stop Date"
+    },
+    "page_ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Where it appeared (page/section)",
+     "title": "Page Ref"
+    },
+    "indication_note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Clinician-typed rationale only",
+     "title": "Indication Note"
+    },
+    "provenance": {
+     "$ref": "#/$defs/Provenance"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "DrugOrder",
+   "type": "object"
+  },
+  "Evidence": {
+   "additionalProperties": false,
+   "properties": {
+    "path": {
+     "description": "JSON path into the case, e.g. drug_chart[2].dose_value",
+     "title": "Path",
+     "type": "string"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "title": "Evidence",
+   "type": "object"
+  },
+  "Flag": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "rule_id": {
+     "title": "Rule Id",
+     "type": "string"
+    },
+    "severity": {
+     "$ref": "#/$defs/Severity"
+    },
+    "category": {
+     "$ref": "#/$defs/Category"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "message": {
+     "title": "Message",
+     "type": "string"
+    },
+    "evidence": {
+     "items": {
+      "$ref": "#/$defs/Evidence"
+     },
+     "title": "Evidence",
+     "type": "array"
+    },
+    "suggested_action": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Suggested Action"
+    },
+    "source": {
+     "default": "RULE",
+     "enum": [
+      "RULE",
+      "LLM"
+     ],
+     "title": "Source",
+     "type": "string"
+    },
+    "resolution": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Resolution"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    }
+   },
+   "required": [
+    "id",
+    "rule_id",
+    "severity",
+    "category",
+    "title",
+    "message"
+   ],
+   "title": "Flag",
+   "type": "object"
+  },
+  "IcuTransfer": {
+   "additionalProperties": false,
+   "properties": {
+    "transferred_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Transferred At"
+    },
+    "reason": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reason"
+    },
+    "returned_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Returned At"
+    }
+   },
+   "title": "IcuTransfer",
+   "type": "object"
+  },
+  "ImagingStudy": {
+   "additionalProperties": false,
+   "properties": {
+    "modality": {
+     "enum": [
+      "XRAY",
+      "USG",
+      "CT",
+      "MRI",
+      "ECHO",
+      "ECG",
+      "OTHER"
+     ],
+     "title": "Modality",
+     "type": "string"
+    },
+    "region": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Region"
+    },
+    "performed_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Performed At"
+    },
+    "impression": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Impression"
+    },
+    "provenance": {
+     "$ref": "#/$defs/Provenance"
+    }
+   },
+   "required": [
+    "modality"
+   ],
+   "title": "ImagingStudy",
+   "type": "object"
+  },
+  "LabPanel": {
+   "additionalProperties": false,
+   "properties": {
+    "panel": {
+     "enum": [
+      "CBC",
+      "RFT",
+      "LFT",
+      "ELECTROLYTES",
+      "COAG",
+      "SUGAR",
+      "OTHER"
+     ],
+     "title": "Panel",
+     "type": "string"
+    },
+    "results": {
+     "items": {
+      "$ref": "#/$defs/LabResult"
+     },
+     "title": "Results",
+     "type": "array"
+    }
+   },
+   "required": [
+    "panel"
+   ],
+   "title": "LabPanel",
+   "type": "object"
+  },
+  "LabResult": {
+   "additionalProperties": false,
+   "properties": {
+    "test": {
+     "description": "Canonical code, e.g. HB, TLC, PLT, UREA, CREAT, NA, K, TBIL, SGOT, SGPT, ALP, ALB, RBS, INR",
+     "title": "Test",
+     "type": "string"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "null when unreadable; never guessed",
+     "title": "Value"
+    },
+    "unit": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit"
+    },
+    "reference_range": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reference Range"
+    },
+    "collected_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Collected At"
+    },
+    "provenance": {
+     "$ref": "#/$defs/Provenance"
+    }
+   },
+   "required": [
+    "test"
+   ],
+   "title": "LabResult",
+   "type": "object"
+  },
+  "ObstetricHistory": {
+   "additionalProperties": false,
+   "properties": {
+    "raw": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "As written, e.g. 'P3L3' or 'G3P2L2A0'",
+     "title": "Raw"
+    },
+    "gravida": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Gravida"
+    },
+    "para": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Para"
+    },
+    "living": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Living"
+    },
+    "abortions": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Abortions"
+    },
+    "married_life_years": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Married Life Years"
+    },
+    "notes": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Notes"
+    }
+   },
+   "title": "ObstetricHistory",
+   "type": "object"
+  },
+  "Outcome": {
+   "enum": [
+    "DISCHARGED",
+    "EXPIRED",
+    "LAMA",
+    "REFERRED"
+   ],
+   "title": "Outcome",
+   "type": "string"
+  },
+  "Patient": {
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Name"
+    },
+    "age_years": {
+     "anyOf": [
+      {
+       "maximum": 120,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Age Years"
+    },
+    "sex": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Sex"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "uhid": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Uhid"
+    },
+    "ip_number": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ip Number"
+    },
+    "ward": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ward"
+    },
+    "bed": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Bed"
+    },
+    "address": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Address"
+    },
+    "attendant_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Attendant Name"
+    },
+    "attendant_relation": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Attendant Relation"
+    },
+    "attendant_phone": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Attendant Phone"
+    },
+    "spouse_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Husband's name, printed on OBG summaries",
+     "title": "Spouse Name"
+    },
+    "blood_group": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "e.g. 'O NEGATIVE'",
+     "title": "Blood Group"
+    }
+   },
+   "title": "Patient",
+   "type": "object"
+  },
+  "Payer": {
+   "enum": [
+    "PMJAY",
+    "TPA",
+    "CGHS_ECHS",
+    "CASH",
+    "OTHER"
+   ],
+   "title": "Payer",
+   "type": "string"
+  },
+  "Provenance": {
+   "additionalProperties": false,
+   "properties": {
+    "source": {
+     "$ref": "#/$defs/Source",
+     "default": "TYPED"
+    },
+    "raw_text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Verbatim text the value was read from",
+     "title": "Raw Text"
+    },
+    "image_ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Storage key of the photo / audio clip",
+     "title": "Image Ref"
+    },
+    "confidence": {
+     "anyOf": [
+      {
+       "maximum": 1,
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Confidence"
+    },
+    "needs_confirmation": {
+     "default": false,
+     "title": "Needs Confirmation",
+     "type": "boolean"
+    },
+    "confirmed_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Confirmed By"
+    },
+    "confirmed_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Confirmed At"
+    }
+   },
+   "title": "Provenance",
+   "type": "object"
+  },
+  "Resolution": {
+   "additionalProperties": false,
+   "properties": {
+    "action": {
+     "enum": [
+      "CORRECTED",
+      "RATIONALE_DOCUMENTED",
+      "ACKNOWLEDGED",
+      "OVERRIDDEN"
+     ],
+     "title": "Action",
+     "type": "string"
+    },
+    "note": {
+     "description": "Typed by the clinician; never auto-generated",
+     "minLength": 3,
+     "title": "Note",
+     "type": "string"
+    },
+    "by": {
+     "title": "By",
+     "type": "string"
+    },
+    "role": {
+     "$ref": "#/$defs/Role"
+    },
+    "at": {
+     "format": "date-time",
+     "title": "At",
+     "type": "string"
+    }
+   },
+   "required": [
+    "action",
+    "note",
+    "by",
+    "role",
+    "at"
+   ],
+   "title": "Resolution",
+   "type": "object"
+  },
+  "Role": {
+   "enum": [
+    "JR",
+    "SR",
+    "CONSULTANT",
+    "SYSTEM"
+   ],
+   "title": "Role",
+   "type": "string"
+  },
+  "Severity": {
+   "enum": [
+    "BLOCK",
+    "WARN",
+    "INFO"
+   ],
+   "title": "Severity",
+   "type": "string"
+  },
+  "Sex": {
+   "enum": [
+    "M",
+    "F",
+    "OTHER"
+   ],
+   "title": "Sex",
+   "type": "string"
+  },
+  "SignatureBlock": {
+   "additionalProperties": false,
+   "properties": {
+    "department": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "Department printed in the signature block",
+     "title": "Department"
+    },
+    "jr_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Jr Name"
+    },
+    "sr_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Sr Name"
+    },
+    "consultant_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Consultant Name"
+    },
+    "unit_chief": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Unit Chief"
+    },
+    "duty_postgraduates": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Duty Postgraduates"
+    },
+    "prepared_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Prepared By"
+    },
+    "other_signatories": {
+     "description": "e.g. 'RADIATION ONCOLOGIST: DR X'",
+     "items": {
+      "type": "string"
+     },
+     "title": "Other Signatories",
+     "type": "array"
+    },
+    "received_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "'ISSUED TO' / 'EXPLAINED TO' line, discharge only",
+     "title": "Received By"
+    }
+   },
+   "title": "SignatureBlock",
+   "type": "object"
+  },
+  "Source": {
+   "enum": [
+    "VOICE",
+    "PHOTO",
+    "TYPED",
+    "HMS_IMPORT"
+   ],
+   "title": "Source",
+   "type": "string"
+  }
+ },
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "const": "1.0",
+   "default": "1.0",
+   "title": "Schema Version",
+   "type": "string"
+  },
+  "case_id": {
+   "title": "Case Id",
+   "type": "string"
+  },
+  "patient": {
+   "$ref": "#/$defs/Patient"
+  },
+  "admission": {
+   "$ref": "#/$defs/Admission"
+  },
+  "labs": {
+   "items": {
+    "$ref": "#/$defs/LabPanel"
+   },
+   "title": "Labs",
+   "type": "array"
+  },
+  "imaging": {
+   "items": {
+    "$ref": "#/$defs/ImagingStudy"
+   },
+   "title": "Imaging",
+   "type": "array"
+  },
+  "drug_chart": {
+   "items": {
+    "$ref": "#/$defs/DrugOrder"
+   },
+   "title": "Drug Chart",
+   "type": "array"
+  },
+  "course": {
+   "$ref": "#/$defs/ClinicalCourse"
+  },
+  "signatures": {
+   "$ref": "#/$defs/SignatureBlock"
+  },
+  "flags": {
+   "items": {
+    "$ref": "#/$defs/Flag"
+   },
+   "title": "Flags",
+   "type": "array"
+  },
+  "status": {
+   "default": "DRAFT",
+   "enum": [
+    "DRAFT",
+    "JR_SUBMITTED",
+    "SR_REVIEWED",
+    "CONSULTANT_SIGNED"
+   ],
+   "title": "Status",
+   "type": "string"
+  },
+  "consultant_signoff": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/ConsultantSignoff"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null
+  },
+  "timeline": {
+   "$ref": "#/$defs/DischargeTimeline"
+  },
+  "audit_trail": {
+   "items": {
+    "$ref": "#/$defs/AuditEvent"
+   },
+   "title": "Audit Trail",
+   "type": "array"
+  }
+ },
+ "required": [
+  "case_id"
+ ],
+ "title": "Case",
+ "type": "object"
+}

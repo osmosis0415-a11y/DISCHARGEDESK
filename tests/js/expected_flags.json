@@ -1,0 +1,270 @@
+{
+ "B": [
+  {
+   "rule_id": "R04",
+   "severity": "BLOCK",
+   "title": "No investigations from this admission",
+   "message": "All 9 lab values predate this stay (earliest 2025-06-30). Auditors read this as no work-up during the billed admission."
+  },
+  {
+   "rule_id": "R08",
+   "severity": "BLOCK",
+   "title": "Olaparib with HB 7.9",
+   "message": "PARP inhibitor: interrupt if Hb < 8 g/dL. Latest HB 7.9 (dated 2025-06-30); Olaparib is on the treatment chart. No rationale documented."
+  },
+  {
+   "rule_id": "R08",
+   "severity": "BLOCK",
+   "title": "Olaparib with HB 7.9",
+   "message": "PARP inhibitor: interrupt if Hb < 8 g/dL. Latest HB 7.9 (dated 2025-06-30); Olaparib is on the discharge advice. No rationale documented."
+  },
+  {
+   "rule_id": "R11",
+   "severity": "BLOCK",
+   "title": "No documented inpatient necessity",
+   "message": "4-day PMJAY admission with only oral medication (olaparib), no procedure, no ICU stay and no documented inpatient severity criteria. Expect an 'OPD-manageable' rejection. olaparib is routinely given as outpatient."
+  },
+  {
+   "rule_id": "R13",
+   "severity": "BLOCK",
+   "title": "Text cut off mid-sentence",
+   "message": "course.chief_complaints ends with \"… and adjuvant chemotherapy. S/\". Looks truncated during copy-paste."
+  },
+  {
+   "rule_id": "R13",
+   "severity": "BLOCK",
+   "title": "Text cut off mid-sentence",
+   "message": "course.course_in_hospital ends with \"… surgery and adjuvant chemothe\". Looks truncated during copy-paste."
+  },
+  {
+   "rule_id": "R14",
+   "severity": "BLOCK",
+   "title": "3 value(s) need human confirmation",
+   "message": "These were unreadable or low-confidence at capture and were left blank, not guessed. Confirm each against the source before sign-off."
+  },
+  {
+   "rule_id": "R08",
+   "severity": "WARN",
+   "title": "Olaparib with TLC 2.99",
+   "message": "PARP inhibitor with leucopenia: check ANC (interrupt if ANC < 1.0). Latest TLC 2.99 (dated 2025-06-30); Olaparib is on the treatment chart. No rationale documented."
+  },
+  {
+   "rule_id": "R08",
+   "severity": "WARN",
+   "title": "Olaparib with TLC 2.99",
+   "message": "PARP inhibitor with leucopenia: check ANC (interrupt if ANC < 1.0). Latest TLC 2.99 (dated 2025-06-30); Olaparib is on the discharge advice. No rationale documented."
+  },
+  {
+   "rule_id": "R13",
+   "severity": "WARN",
+   "title": "Section copy-pasted",
+   "message": "course.course_in_hospital starts with the same text as course.chief_complaints."
+  },
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ],
+ "B_CLEAN": [
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ],
+ "F": [
+  {
+   "rule_id": "OB1",
+   "severity": "BLOCK",
+   "title": "Anti-D not documented",
+   "message": "Rh-negative mother (B NEGATIVE) after lscs with no anti-D given / ICT / husband's blood group documented."
+  },
+  {
+   "rule_id": "OB3",
+   "severity": "BLOCK",
+   "title": "Delivery record incomplete",
+   "message": "Lscs: missing third_stage_note, apgar_1_5, gestational_age_weeks, indication. PM-JAY obstetric packages are audited on these."
+  },
+  {
+   "rule_id": "OB2",
+   "severity": "WARN",
+   "title": "Obstetric score inconsistent",
+   "message": "living 1 vs 'G2P2L2'."
+  },
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ],
+ "A": [
+  {
+   "rule_id": "R05",
+   "severity": "BLOCK",
+   "title": "Inpatient drug dated outside stay",
+   "message": "Sunitinib stop date 2025-12-07 is outside the admission."
+  },
+  {
+   "rule_id": "R06",
+   "severity": "BLOCK",
+   "title": "Dose above ceiling",
+   "message": "TAB Atenolol: single dose 1200 mg > max 100 mg (12x); daily 1200 mg > max 200 mg."
+  },
+  {
+   "rule_id": "R06",
+   "severity": "BLOCK",
+   "title": "Dose above ceiling",
+   "message": "TAB Sunitinib: daily 75 mg > max 50 mg."
+  },
+  {
+   "rule_id": "R07",
+   "severity": "BLOCK",
+   "title": "Conflicting sunitinib dosing across sections",
+   "message": "Treatment: sunitinib 25mg 1-0-0; Advice on discharge: sunitinib 25mg 2-0-1 for overlapping dates (2025-11-06–2025-12-07). The patient will follow one of these."
+  },
+  {
+   "rule_id": "R08",
+   "severity": "BLOCK",
+   "title": "Metformin vs renal function",
+   "message": "TAB Metformin contraindicated at eGFR 20 (creatinine 3.2, urea 56, CKD-EPI 2021). No renal rationale documented."
+  },
+  {
+   "rule_id": "R09",
+   "severity": "BLOCK",
+   "title": "Course says investigations normal",
+   "message": "Course states \"investigations done were normal\" but 3 result(s) are abnormal: HB 10.8, UREA 56, CREAT 3.2."
+  },
+  {
+   "rule_id": "R10",
+   "severity": "BLOCK",
+   "title": "Unaddressed: Creatinine ≥ 3",
+   "message": "CREAT 3.2 with no documented action or rationale (treatment, transfusion, palliative/DNR decision, or explanation)."
+  },
+  {
+   "rule_id": "R11",
+   "severity": "BLOCK",
+   "title": "No documented inpatient necessity",
+   "message": "14-day PMJAY admission with only oral medication (atenolol, limcee, metformin, pantoprazole, paracetamol, sunitinib), no procedure, no ICU stay and no documented inpatient severity criteria. Expect an 'OPD-manageable' rejection. metformin, sunitinib is routinely given as outpatient."
+  },
+  {
+   "rule_id": "R12",
+   "severity": "BLOCK",
+   "title": "Header and signature departments differ",
+   "message": "Header says Department of Surgery; signature block says Radiation Oncology. Template copied from another unit?"
+  },
+  {
+   "rule_id": "R08",
+   "severity": "WARN",
+   "title": "Atenolol vs renal function",
+   "message": "TAB Atenolol needs dose adjustment at eGFR 20 (creatinine 3.2, urea 56, CKD-EPI 2021). No renal rationale documented."
+  },
+  {
+   "rule_id": "R06",
+   "severity": "INFO",
+   "title": "Drugs not in pilot formulary",
+   "message": "Not ceiling-checked: Limcee"
+  },
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ],
+ "CLEAN": [
+  {
+   "rule_id": "R08",
+   "severity": "WARN",
+   "title": "Atenolol vs renal function",
+   "message": "TAB Atenolol needs dose adjustment at eGFR 20 (creatinine 3.2, urea 56, CKD-EPI 2021). No renal rationale documented."
+  },
+  {
+   "rule_id": "R06",
+   "severity": "INFO",
+   "title": "Drugs not in pilot formulary",
+   "message": "Not ceiling-checked: Limcee"
+  },
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ],
+ "C": [
+  {
+   "rule_id": "R01",
+   "severity": "BLOCK",
+   "title": "Expired patient filed as discharge",
+   "message": "Outcome is EXPIRED but the document is titled DISCHARGE SUMMARY. A death must be filed as a DEATH SUMMARY with cause of death; a discharge title is a medico-legal and claim defect."
+  },
+  {
+   "rule_id": "R02",
+   "severity": "BLOCK",
+   "title": "Death record incomplete",
+   "message": "Missing: time_of_death, cause.immediate, cause.underlying, family_counseling_note, resuscitation_note. MCCD-style cause chain, time of death, CPR/DNR note and family counselling note are required before sign-off."
+  },
+  {
+   "rule_id": "R02",
+   "severity": "BLOCK",
+   "title": "ICU transfer without timestamps",
+   "message": "Course mentions ICU care but no ICU transfer with date/time is recorded."
+  },
+  {
+   "rule_id": "R03",
+   "severity": "BLOCK",
+   "title": "3 mandatory field(s) empty",
+   "message": "Empty: course.condition_at_discharge, course.advice_on_discharge, course.follow_up"
+  },
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ],
+ "D": [
+  {
+   "rule_id": "R10",
+   "severity": "BLOCK",
+   "title": "Unaddressed: Hb < 7 g/dL",
+   "message": "HB 6.9 with no documented action or rationale (treatment, transfusion, palliative/DNR decision, or explanation)."
+  },
+  {
+   "rule_id": "R10",
+   "severity": "BLOCK",
+   "title": "Unaddressed: TLC > 20k or < 2k",
+   "message": "TLC 33.31 with no documented action or rationale (treatment, transfusion, palliative/DNR decision, or explanation). No antibiotic on the drug chart."
+  },
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ],
+ "E": [
+  {
+   "rule_id": "R05",
+   "severity": "BLOCK",
+   "title": "Inpatient treatment longer than stay",
+   "message": "Augmentin charted for 6 days on a 3-day stay. Claim auditors reject billed treatment days that exceed the admission."
+  },
+  {
+   "rule_id": "R06",
+   "severity": "BLOCK",
+   "title": "Dose above ceiling",
+   "message": "TAB Atenolol: single dose 1200 mg > max 100 mg (12x); daily 1200 mg > max 200 mg. Same strength as INJ Augmentin 1.2 g (row 1): likely copy-paste."
+  },
+  {
+   "rule_id": "R15",
+   "severity": "INFO",
+   "title": "AI cross-check not run",
+   "message": "Deterministic rules ran. AI cross-check is disabled."
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+                                      CENTRAL DIAGNOSTIC LABORATORY SERVICES
+                            SAMPLE TEACHING HOSPITAL (DE-IDENTIFIED FIXTURE)
+Name: Mrs. TEST PATIENT
+Age/Sex:    40 Y/Female                                                                     IP Number : IP000000
+                                                                                         Collected on : 12-01-2026 / 07:37
+TEST NAME                            RESULT VALUE                 UOM                      BIOLOGICAL REFERENCE                  METHOD
+                                                                                           RANGE
+HAEMATOLOGY
+CBC (COMPLETE BLOOD COUNT)
+*Haemoglobin - (BLOOD)              9.2 ↓                         gm%                      11.5 - 15.5                          CELL COUNTER SLS
+                                                                                                                                METHOD
+*RBC Count - (BLOOD)                4.47 ↓                        mil/cu.mm                4.5 - 5.5                            CELL COUNTER
+
+*PCV - (BLOOD)                      32.1 ↓                        %                        35 - 45                              CELL COUNTER SLS
+                                                                                                                                METHOD
+*MCV - (BLOOD)                      71.8 ↓                        fl                       83 - 101
+*MCH - (BLOOD)                      20.6 ↓                        pg                       27 - 32
+*MCHC - (BLOOD)                     28.7 ↓                        %                        31 - 34
+*RDW - (BLOOD)                      19.9 ↑                        %                        11.6 - 14
+*WBC COUNT - (BLOOD)                4.11                          Thousands/cu 4 - 11                                           CELL COUNTER
+                                                                  .mm                                                           AUTOMATED FLOW
+                                                                                                                                CYTOMETRY
+*NEUTROPHILS - (BLOOD)              78.7                          %                        40 - 80                              CELL COUNTER
+                                                                                                                                AUTOMATED FLOW
+                                                                                                                                CYTOMETRY
+*LYMPHOCYTES - (BLOOD)              11.9 ↓                        %                        20 - 40
+*EOSINOPHILS - (BLOOD)              1.2                           %                        1.0 - 6                              CELL COUNTER
+                                                                                                                                AUTOMATED FLOW
+                                                                                                                                CYTOMETRY
+*MONOCYTES - (BLOOD)                8.0                           %                        2 - 10
+*BASOPHILS - (BLOOD)                0.2                           %                        Upto 2                               CELL COUNTER
+                                                                                                                                AUTOMATED FLOW
+                                                                                                                                CYTOMETRY
+*PLATELET - (BLOOD)                 289                           Thousands/cu 150 - 450                                        ELECTRICAL
+                                                                  .mm                                                           IMPEDENCE
+*Immature cells - (BLOOD)            N                                         No
+
+
+*Impression - (BLOOD)                Microcytic hypochromic                                No
+                                     anemia NOTE: In view of
+                                     Mentzer Index > 14, Advised
+                                     to get Iron profile.
+
+                               ------------------------------------- End of Report -------------------------------------
+TEST NAME                          RESULT VALUE       UOM            BIOLOGICAL REFERENCE            METHOD
+                                                                     RANGE
+
+
+
+
+                                                                                           Dr. Geetanjali Burbure
+                                                                                           MBBS MD KMC- 108996
+                                                                                           PATHOLOGIST
+RESULT ENTERED BY : H3191 (ROOPA T V)
+RESULT VERIFIED BY : H3191 (ROOPA T V)
+FINAL REPORT
+
+
+
+
+                                                                                                                Page 2 of 2
+

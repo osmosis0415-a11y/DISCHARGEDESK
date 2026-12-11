@@ -1,0 +1,9 @@
+pydantic>=2.13
+python-docx>=1.2
+docxtpl>=0.20
+fastapi>=0.167
+uvicorn>=0.54
+python-multipart
+httpx
+anthropic>=0.80
+pytest
