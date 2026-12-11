@@ -3,7 +3,7 @@
 The goal is to get the discharge summary ready sooner after the decision to discharge, so the bed frees up earlier. Every summary is checked for safety errors and claim-killing gaps before anyone signs it.
 The first pilot unit is **OBG**. The surgery summary is kept as a second test case.
 
-**Live demo:** https://osmosis0415-a11y.github.io/DISCHARGEDESK/. Open it on a phone and use "Add to Home Screen" to install it.
+**Live demo:** https://osmosis0415-a11y.github.io/DISCHARGEDESK/ (served from `main` by GitHub Pages; the root redirects to `pwa/`). Open it on a phone and use "Add to Home Screen" to install it.
 The demo runs entirely in the browser with made-up (de-identified) patients. Don't enter real patient data in it.
 
 ## Two ways it runs
