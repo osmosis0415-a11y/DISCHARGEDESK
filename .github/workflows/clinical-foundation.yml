@@ -1,0 +1,24 @@
+name: Clinical foundation checks
+on:
+  push:
+    branches: [lumina-clinical-foundation]
+  pull_request:
+    paths:
+      - 'dsa/**'
+      - 'tests/**'
+      - '.github/workflows/clinical-foundation.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run targeted synthetic regression tests
+        run: |
+          for suite in evidence_ledger local_vision benchmark batch_capture quality_gate; do
+            python -m unittest discover -s tests -p "test_${suite}.py" || exit 1
+          done
